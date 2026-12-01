@@ -325,6 +325,13 @@ QTMMenuWidget::paintEvent (QPaintEvent* e) {
  * QTMLazyMenu
  ******************************************************************************/
 
+void
+qt_set_popup_origin (QMenu* menu, QPointer<QWidget> origin) {
+  menu->setProperty ("texmacsPopupOrigin", QVariant::fromValue (origin));
+  for (QAction* action : menu->actions ())
+    if (action->menu ()) qt_set_popup_origin (action->menu (), origin);
+}
+
 QTMLazyMenu::QTMLazyMenu (promise<widget> _pm, QWidget* p, bool right)
     : QMenu (p), promise_widget (_pm), show_right (right) {
   QObject::connect (this, SIGNAL (aboutToShow ()), this, SLOT (force ()));
@@ -361,6 +368,11 @@ QTMLazyMenu::transferActions (QList<QAction*>* from) {
   while (!from->isEmpty ()) {
     QAction* a= from->takeFirst ();
     addAction (a);
+    // 下一级菜单刚由 promise 生成，顶层弹出时还不存在。
+    if (a->menu ()) {
+      auto origin= property ("texmacsPopupOrigin").value<QPointer<QWidget>> ();
+      if (origin) qt_set_popup_origin (a->menu (), origin);
+    }
   }
 }
 

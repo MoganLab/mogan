@@ -47,8 +47,7 @@ qt_menu_rep::popup_window_widget (string s) {
 
 void
 qt_menu_rep::set_popup_origin (QWidget* origin) {
-  get_qmenu ()->setProperty ("texmacsPopupOrigin",
-                             QVariant::fromValue (QPointer<QWidget> (origin)));
+  qt_set_popup_origin (get_qmenu (), QPointer<QWidget> (origin));
 }
 
 void
