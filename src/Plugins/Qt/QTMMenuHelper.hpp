@@ -25,6 +25,7 @@
 #include <QListView>
 #include <QMenu>
 #include <QPoint>
+#include <QPointer>
 #include <QScrollArea>
 #include <QSortFilterProxyModel>
 #include <QStringListModel>
@@ -71,6 +72,9 @@ public:
 public slots:
   void apply ();
 };
+
+/*! @brief 将本次右键菜单的编辑器来源传给已构建的子菜单。 */
+void qt_set_popup_origin (QMenu* menu, QPointer<QWidget> origin);
 
 /*! A QMenu which builds its entries just before show()ing.
 

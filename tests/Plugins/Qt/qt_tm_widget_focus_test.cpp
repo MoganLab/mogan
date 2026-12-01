@@ -4,6 +4,7 @@
  * COPYRIGHT  : (C) 2026 Mogan STEM
  ******************************************************************************/
 
+#include "Qt/QTMMenuHelper.hpp"
 #include "Qt/qt_tm_widget.hpp"
 #include "base.hpp"
 #include <QDockWidget>
@@ -73,6 +74,20 @@ private slots:
     QVERIFY (
         !qt_tm_widget_rep::isWidgetInSidebar (&dock, &documentContextMenu));
     QVERIFY (!qt_tm_widget_rep::isWidgetInSidebar (&dock, &mainMenu));
+  }
+
+  void test_copy_to_submenu_follows_current_popup_origin () {
+    QDockWidget dock;
+    QWidget     message (&dock), document;
+    QMenu       root, formats;
+    root.addMenu (&formats); // 独立子菜单，无通往 root 的 QObject 父链
+    QVERIFY (!formats.parentWidget ());
+    qt_set_popup_origin (&root, &message);
+    QVERIFY (qt_tm_widget_rep::isWidgetInSidebar (&dock, &formats));
+    qt_set_popup_origin (&root, &document);
+    QVERIFY (!qt_tm_widget_rep::isWidgetInSidebar (&dock, &formats));
+    qt_set_popup_origin (&root, &message);
+    QVERIFY (qt_tm_widget_rep::isWidgetInSidebar (&dock, &formats));
   }
 
   void test_widget_hierarchy_and_popup_protection () {
