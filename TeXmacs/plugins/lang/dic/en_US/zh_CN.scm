@@ -56,6 +56,8 @@
 ("Braces { }" "大括号 { }")
 ("Brackets [ ]" "中括号 [ ]")
 ("Buy Now!" "现在购买！")
+("Campus network" "已连接校园网，畅享专属特权")
+("Campus network: %1" "已连接 %1 校园网，畅享专属特权")
 ("Cancel" "取消")
 ("Caption separator" "标题分隔符")
 ("Captions above" "标题在上方")
@@ -2054,6 +2056,7 @@
 ("paste" "粘贴")
 ("pastel opacity" "柔和透明")
 ("path" "路径")
+("Personal Center" "个人中心")
 ("pattern" "图案")
 ("PDF engine not available" "PDF引擎不可用")
 ("PDF render error: %1" "PDF渲染错误: %1")
@@ -2640,6 +2643,7 @@
 ("subscript" "下标")
 ("subscript below" "底标")
 ("Subscribing" "订阅中")
+("Subscribed, expires on %1" "订阅中，%1 到期")
 ("subsection" "小节")
 ("Subsection numbering" "小节编号")
 ("subsub" "小项")
@@ -2982,6 +2986,18 @@
 ("use small font size" "")
 ("use small-caps font shape" "")
 ("Use Template" "使用模板")
+("Using [%1] email, enjoy membership benefits"
+  "正在使用【%1】邮箱，畅享会员权益"
+) ;
+("Using campus email, enjoy membership benefits"
+  "正在使用高校邮箱，畅享会员权益"
+) ;
+("Using [%1] campus network, enjoy membership benefits"
+  "正在使用【%1】校园网，畅享会员权益"
+) ;
+("Using campus network, enjoy membership benefits"
+  "正在使用校园网，畅享会员权益"
+) ;
 ("use the blackboard bold font" "使用黑板字体")
 ("use the fraktur font" "使用哥特字体")
 ("use tiny font font size" "")
