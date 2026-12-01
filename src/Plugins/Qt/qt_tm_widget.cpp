@@ -3324,6 +3324,10 @@ qt_tm_widget_rep::setupLoginDialog (QWK::LoginDialog* loginDialog) {
       // 触发OAuth2登录流程
       triggerOAuth2 ();
     }
+    else if (loginActionButton->text () == qt_translate ("Personal Center")) {
+      qDebug ("Personal Center button clicked - opening profile page");
+      openProfilePage ();
+    }
     else {
       // 打开会员购买/续费链接
       qDebug ("打开会员购买/续费链接");
@@ -3625,7 +3629,19 @@ qt_tm_widget_rep::fetchUserInfo (const QString& token, bool showDialog) {
             QString productType=
                 userData["productType"].toString ("Subscribe Now");
 
-            CampusNetworkInfo campusInfo= parseCampusNetwork (userData);
+            CampusInfo campusInfo= parseCampusInfo (userData);
+
+            // 命中校园特权时，第一行展示学校名称
+            if (campusInfo.inCampus && !campusInfo.institutionName.isEmpty ()) {
+              memberType= campusInfo.institutionName;
+            }
+
+            // 命中校园特权时，第二行展示到期时间，清空内联颜色交由 QSS
+            // 主题色控制
+            if (campusInfo.inCampus && !campusInfo.expireTime.isEmpty ()) {
+              periodLabel     = formatCampusExpireText (campusInfo.expireTime);
+              periodLabelColor= "";
+            }
 
             // 首次点击时弹窗尚未创建（惰性创建），标签为空会导致
             // updateDialogContent 写不进用户信息，须先创建弹窗再更新内容
@@ -3636,8 +3652,7 @@ qt_tm_widget_rep::fetchUserInfo (const QString& token, bool showDialog) {
             // 更新弹窗内容
             updateDialogContent (true, userName, accountEmail, avatarText,
                                  memberType, periodLabel, periodLabelColor,
-                                 productType, campusInfo.inCampus,
-                                 campusInfo.institutionName);
+                                 productType, campusInfo);
 
             syncScmGuestNotification (false);
             syncScmMembershipNotification (true, memberType, periodLabel,
@@ -3679,34 +3694,51 @@ qt_tm_widget_rep::triggerOAuth2 () {
   call ("login");
 }
 
-CampusNetworkInfo
-qt_tm_widget_rep::parseCampusNetwork (const QJsonObject& userData) {
-  CampusNetworkInfo info;
-  if (userData.contains ("campus_network") &&
-      userData["campus_network"].isObject ()) {
-    QJsonObject campusNetwork= userData["campus_network"].toObject ();
-    info.inCampus            = campusNetwork["in_campus"].toBool (false);
-    if (campusNetwork.contains ("institution_name") &&
-        !campusNetwork["institution_name"].isNull ()) {
-      info.institutionName= campusNetwork["institution_name"].toString ("");
+CampusInfo
+qt_tm_widget_rep::parseCampusInfo (const QJsonObject& userData) {
+  CampusInfo info;
+  if (userData.contains ("campus") && userData["campus"].isObject ()) {
+    QJsonObject campus= userData["campus"].toObject ();
+    info.inCampus     = campus["in_campus"].toBool (false);
+    info.matchType    = campus["match_type"].toString ("").toUpper ();
+    info.institutionId= campus["institution_id"].toInt (0);
+    if (campus.contains ("institution_name") &&
+        !campus["institution_name"].isNull ()) {
+      info.institutionName= campus["institution_name"].toString ("");
     }
-  }
-  if (info.institutionName.isEmpty () &&
-      userData.contains ("institutionName") &&
-      !userData["institutionName"].isNull ()) {
-    info.institutionName= userData["institutionName"].toString ("");
+    if (campus.contains ("expire_time") && !campus["expire_time"].isNull ()) {
+      info.expireTime= campus["expire_time"].toString ("");
+    }
   }
   return info;
 }
 
 QString
-qt_tm_widget_rep::formatCampusNetworkText (bool           inCampus,
-                                           const QString& institutionName) {
+qt_tm_widget_rep::formatCampusExpireText (const QString& expireTime) {
+  if (expireTime.isEmpty ()) return "";
+  return qt_translate ("Subscribed, expires on %1").arg (expireTime);
+}
+
+QString
+qt_tm_widget_rep::formatCampusPrivilegeText (bool           inCampus,
+                                             const QString& matchType,
+                                             const QString& institutionName) {
   if (!inCampus) return "";
-  if (!institutionName.isEmpty ()) {
-    return qt_translate ("Campus network: %1").arg (institutionName);
+  bool hasInst= !institutionName.isEmpty ();
+
+  if (matchType == "EMAIL") {
+    if (hasInst) {
+      return qt_translate ("Using [%1] email, enjoy membership benefits")
+          .arg (institutionName);
+    }
+    return qt_translate ("Using campus email, enjoy membership benefits");
   }
-  return qt_translate ("Campus network");
+
+  if (hasInst) {
+    return qt_translate ("Using [%1] campus network, enjoy membership benefits")
+        .arg (institutionName);
+  }
+  return qt_translate ("Using campus network, enjoy membership benefits");
 }
 
 void
@@ -3714,8 +3746,7 @@ qt_tm_widget_rep::updateDialogContent (
     bool isLoggedIn, const QString& username, const QString& email,
     const QString& avatarText, const QString& memberType,
     const QString& periodLabel, const QString& periodLabelColor,
-    const QString& productType, bool inCampus,
-    const QString& campusInstitutionName) {
+    const QString& productType, const CampusInfo& campusInfo) {
   // 保存登录态，供 resize 回调读取
   m_isLoggedIn= isLoggedIn;
 
@@ -3733,10 +3764,16 @@ qt_tm_widget_rep::updateDialogContent (
     avatarLabel->setText (avatarText);
   }
 
-  // 更新会员类型标题
+  // 更新会员类型标题（命中校园特权且有高校名称时展示学校名称）
   if (membershipTitleLabel) {
-    membershipTitleLabel->setText (
-        qt_translate (memberType.toStdString ().c_str ()));
+    if (isLoggedIn && campusInfo.inCampus &&
+        !campusInfo.institutionName.isEmpty ()) {
+      membershipTitleLabel->setText (campusInfo.institutionName);
+    }
+    else {
+      membershipTitleLabel->setText (
+          qt_translate (memberType.toStdString ().c_str ()));
+    }
   }
 
   // 更新会员期限标签
@@ -3754,11 +3791,12 @@ qt_tm_widget_rep::updateDialogContent (
     }
   }
 
-  // 更新校园网特殊展示标签
+  // 更新校园特权特殊展示标签
   if (campusNetworkLabel) {
-    if (isLoggedIn && inCampus) {
+    if (isLoggedIn && campusInfo.inCampus) {
       campusNetworkLabel->setText (
-          formatCampusNetworkText (inCampus, campusInstitutionName));
+          formatCampusPrivilegeText (campusInfo.inCampus, campusInfo.matchType,
+                                     campusInfo.institutionName));
       campusNetworkLabel->setVisible (true);
     }
     else {
@@ -3777,8 +3815,11 @@ qt_tm_widget_rep::updateDialogContent (
     else {
       loginActionButton->setVisible (true);
       logoutButton->setVisible (true);
+      if (campusInfo.inCampus) {
+        loginActionButton->setText (qt_translate ("Personal Center"));
+      }
       // 如果productType=Renew Early,后面加上♥️
-      if (productType == QStringLiteral ("Renew Early")) {
+      else if (productType == QStringLiteral ("Renew Early")) {
         loginActionButton->setText (
             qt_translate (productType.toStdString ().c_str ()) + " ♥️");
       }
@@ -3798,8 +3839,8 @@ qt_tm_widget_rep::updateDialogContent (
 void
 qt_tm_widget_rep::showNotLoggedInDialog (const QString& errorMessage) {
   updateDialogContent (false, qt_translate ("Not logged in"), errorMessage,
-                       "liii", qt_translate ("Non-member"), "", "", "", false,
-                       "");
+                       "liii", qt_translate ("Non-member"), "", "", "",
+                       CampusInfo ());
 }
 
 /**
@@ -3896,6 +3937,17 @@ qt_tm_widget_rep::openRenewalPage () {
   QString fullUrl   = buildAuthUrl (to_qstring (pricingUrl));
 
   // 打开浏览器跳转到续费页面
+  QDesktopServices::openUrl (QUrl (fullUrl));
+}
+
+void
+qt_tm_widget_rep::openProfilePage () {
+  string  profileUrl= as_string (call ("account-oauth2-config", "profile-url"));
+  QString urlStr    = to_qstring (profileUrl);
+  if (urlStr.isEmpty ()) {
+    urlStr= "https://liiistem.cn/personal-center/profile";
+  }
+  QString fullUrl= buildAuthUrl (urlStr);
   QDesktopServices::openUrl (QUrl (fullUrl));
 }
 

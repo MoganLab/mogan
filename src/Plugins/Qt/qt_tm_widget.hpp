@@ -49,9 +49,12 @@ class PDFReaderWidget;
 class PdfToolBar;
 class OutlineWidget;
 
-struct CampusNetworkInfo {
+struct CampusInfo {
   bool    inCampus       = false;
+  QString matchType      = ""; // "EMAIL" | "IP"
+  int     institutionId  = 0;
   QString institutionName= "";
+  QString expireTime     = "";
 };
 
 /*! Models one main window with toolbars, an associated view, etc.
@@ -165,11 +168,11 @@ private:
   void triggerOAuth2 ();
   void updateDialogContent (bool isLoggedIn, const QString& username,
                             const QString& email, const QString& avatarText,
-                            const QString& memberType,
-                            const QString& periodLabel,
-                            const QString& periodLabelColor,
-                            const QString& productType, bool inCampus= false,
-                            const QString& campusInstitutionName= "");
+                            const QString&    memberType,
+                            const QString&    periodLabel,
+                            const QString&    periodLabelColor,
+                            const QString&    productType,
+                            const CampusInfo& campusInfo= CampusInfo ());
   void showNotLoggedInDialog (const QString& errorMessage);
 
   /**
@@ -288,9 +291,11 @@ public:
                                                       bool focusInSidebar,
                                                       bool clickInSidebar);
 
-  static CampusNetworkInfo parseCampusNetwork (const QJsonObject& userData);
-  static QString           formatCampusNetworkText (bool           inCampus,
-                                                    const QString& institutionName);
+  static CampusInfo parseCampusInfo (const QJsonObject& userData);
+  static QString    formatCampusPrivilegeText (bool           inCampus,
+                                               const QString& matchType,
+                                               const QString& institutionName);
+  static QString    formatCampusExpireText (const QString& expireTime);
 
   /**
    * @brief 将当前视图恢复为主窗口文档视图，并将键盘焦点切回主编辑器或 PDF
@@ -316,6 +321,7 @@ public:
   void        flush_startup_deferred_chrome ();
   static void tweak_iconbar_size (QSize& sz);
   void        openRenewalPage ();
+  void        openProfilePage ();
   void        showGoMenu (QPushButton* button);
 
   /**

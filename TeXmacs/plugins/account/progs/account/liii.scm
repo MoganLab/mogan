@@ -127,6 +127,7 @@
            (string-append base-url "/api/v1/oauth2/membershipInfo")
           ) ;
           ((== key "pricing-url") (string-append base-url "/pricing.html"))
+          ((== key "profile-url") (string-append base-url "/personal-center/profile"))
           ((== key "invitation-url")
            (string-append base-url "/personal-center/invitation")
           ) ;
@@ -152,6 +153,7 @@
 ;;     ((== key "scope") "user+llm")
 ;;     ((== key "user-info-url") "http://127.0.0.1:8081/api/v1/oauth2/membershipInfo") ;init:api/oauthUser/membershipInfo -> api/v1/oauth2/membershipInfo
 ;;     ((== key "pricing-url") "http://127.0.0.1:3000/pricing.html")
+;;     ((== key "profile-url") "http://127.0.0.1:3000/personal-center/profile")
 ;;     ((== key "invitation-url") "http://127.0.0.1:3000/personal-center/invitation")
 ;;     ((== key "growth-url") (string-append "http://127.0.0.1:3000/personal-center/growth?from=oauth&version=v" (xmacs-version)))
 ;;     ((== key "click-return-liii-url") "http://127.0.0.1:3000/?from=login_button")
