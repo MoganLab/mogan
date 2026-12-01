@@ -60,6 +60,7 @@ jobs:
           apt-get install -y \
             libmimalloc-dev \
             libgit2-dev \
+            libffi-dev \
             zlib1g-dev \
             libssl-dev \
             libcurl4-openssl-dev \
