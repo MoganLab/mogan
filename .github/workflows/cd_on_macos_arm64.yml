@@ -40,7 +40,7 @@ jobs:
           curl -fsSLO https://github.com/XmacsLabs/mogan/releases/download/v1.2.9.7/NotoSerifCJK-Bold.ttc
           curl -fsSLO https://github.com/XmacsLabs/mogan/releases/download/v1.2.9.7/NotoSerifCJK-Regular.ttc
       - name: config
-        run: xmake config -m release -a ${{ matrix.arch }} -vD --loro=yes --yes
+        run: xmake config -m release -a ${{ matrix.arch }} -vD --yes
       - name: build
         run: xmake build -vD stem
       - name: install
