@@ -171,12 +171,6 @@
  ("altcmd \\" (make-hybrid))
  ("altcmd a" (make-tree))
  ("altcmd R" (make-rigid))
- ("altcmd =" (make 'hgroup))
- ("altcmd |" (make 'vgroup))
- ("altcmd :" (make 'line-break))
- ("altcmd ;" (make 'new-line))
- ("altcmd return" (make 'next-line))
- ("altcmd /" (make 'no-break))
 
  ("C-!" (make-label))
  ("C-?" (make 'reference))
