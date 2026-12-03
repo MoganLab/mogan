@@ -46,7 +46,7 @@
   </enumerate-numeric>
 
   <\version-notice>
-    您正在使用<strong|v<Xmacs-version>>，当前最新稳定版是<strong|v<include|https://liiistem.cn/mogan_latest_version.tm>>，可访问官网<hlink|https://mogan.app/zh|https://mogan.app/zh?from=app>下载最新稳定版。
+    您正在使用<strong|v<Xmacs-version>>，当前最新稳定版是<strong|<include|tmfs://welcome-version/stable.tm>>，可访问官网<hlink|https://mogan.app/zh|https://mogan.app/zh?from=app>下载最新稳定版。
   </version-notice>
 
   <section*|示例文档：我能用墨干做什么？>

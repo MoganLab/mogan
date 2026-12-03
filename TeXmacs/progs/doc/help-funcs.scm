@@ -263,6 +263,26 @@
   ) ;with
 ) ;define
 
+(define (query-latest-version community? channel)
+  (fetch-latest-version (get-latest-version-url community? channel))
+) ;define
+
+;; 欢迎文档只包含稳定版号，不调用菜单的弹窗或更新动作。
+(tmfs-permission-handler (welcome-version name type)
+  (and (== name "stable.tm") (== type "read"))
+) ;tmfs-permission-handler
+
+(tmfs-load-handler (welcome-version name)
+  (if (== name "stable.tm")
+    (let* ((ver (query-latest-version (community-stem?) "stable"))
+           (label (if (semver-valid? ver) (string-append "v" ver) "--"))
+          ) ;
+      `(document (TeXmacs ,(texmacs-version)) (body (document ,label)))
+    ) ;let*
+    ""
+  ) ;if
+) ;tmfs-load-handler
+
 ;; 计算更新状态三元组: (list failed? is-latest? has-new?)——纯版本比较,不掺
 ;; 通道/按钮可用性;主按钮最终可不可点由 calc-primary-enabled 在此基础上叠加
 ;; "自动更新是否被禁用"决定。
@@ -299,7 +319,7 @@
   (let* ((community? (community-stem?))
          (channel (latest-version-channel))
          (cur-ver (xmacs-version))
-         (latest-ver (fetch-latest-version (get-latest-version-url community? channel)))
+         (latest-ver (query-latest-version community? channel))
          (url (if community?
                 "https://liiistem.cn?utm_source=mogan-community&utm_medium=referral&utm_campaign=version-check"
                 "https://liiistem.cn?utm_source=mogan-commercial&utm_medium=referral&utm_campaign=version-check"

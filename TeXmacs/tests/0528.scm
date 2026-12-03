@@ -31,6 +31,32 @@
   ) ;check
 ) ;define
 
+(define (test-welcome-stable-version)
+  (let* ((resource "tmfs://welcome-version/stable.tm")
+         (expected (get-latest-version-url (community-stem?) "stable"))
+         (reply "2026.3.11")
+        ) ;
+    (let-temporarily
+     ((fetch-latest-version (lambda (url) (if (== url expected) reply ""))))
+     (check (tree->stree (tree-inclusion resource)) => '(document "v2026.3.11"))
+     (set! reply "bad-ver")
+     (check (tmfs-load resource)
+       =>
+       (object->tmstring
+         `(document (TeXmacs ,(texmacs-version)) (body (document "--")))
+       ) ;object->tmstring
+     ) ;check
+     (set! reply "")
+     (check (tmfs-load resource)
+       =>
+       (object->tmstring
+         `(document (TeXmacs ,(texmacs-version)) (body (document "--")))
+       ) ;object->tmstring
+     ) ;check
+    ) ;let-temporarily
+  ) ;let*
+) ;define
+
 (define (test-latest-version-channel)
   ;; 归一规则须与 C++ tm_velopack::update_channel() 一致：只有 beta 归 beta，
   ;; disabled/未设/脏值一律归 stable。非更新器平台无通道语义，恒 stable。
@@ -107,6 +133,7 @@
 
 (tm-define (test_0528)
   (test-update-urls)
+  (test-welcome-stable-version)
   (test-latest-version-channel)
   (test-semver-update-logic)
   (test-updates-disabled-predicate)

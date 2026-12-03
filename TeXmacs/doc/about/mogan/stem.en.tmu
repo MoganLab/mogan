@@ -52,7 +52,7 @@
   </enumerate-numeric>
 
   <\version-notice>
-    You are using <strong|v<Xmacs-version>>. The current latest stable version is <strong|v<include|https://liiistem.cn/mogan_latest_version.tm>>. Visit the official website <hlink|https://mogan.app|https://mogan.app/en/?from=app> to download the latest stable version.
+    You are using <strong|v<Xmacs-version>>. The current latest stable version is <strong|<include|tmfs://welcome-version/stable.tm>>. Visit the official website <hlink|https://mogan.app|https://mogan.app/en/?from=app> to download the latest stable version.
   </version-notice>
 
   <section*|Example Documents: What can I do with Mogan STEM?>
