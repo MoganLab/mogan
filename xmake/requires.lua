@@ -33,7 +33,8 @@ end
 -- macOS：openssl3 默认会被 xmake 解析为 Homebrew 系统包（pkg-config 命中
 -- brew 的 openssl@3），goldfish 因此动态链接 /opt/homebrew 下的
 -- libssl/libcrypto.dylib，未装 brew 的用户机器无法启动。强制源码静态构建。
-if is_plat("macosx") then
+-- Windows/MinGW 上 CPR 必须使用与 libcurl 相同的 OpenSSL 3 安装，避免自动回退到 WinSSL。
+if is_plat("macosx", "windows", "mingw") then
     add_requireconfs("libcurl.openssl3", {system = false, override = true})
     add_requireconfs("cpr.libcurl.openssl3", {system = false, override = true})
 end
