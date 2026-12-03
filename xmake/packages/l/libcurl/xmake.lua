@@ -29,11 +29,10 @@ package("libcurl")
 
     -- we init all configurations in on_load, because package("curl") need it.
     on_load(function (package)
-        -- curl 8.21 已删除 SecureTransport 后端（CURL_USE_SECTRANSP 选项不复存在，
-        -- 传了也是空操作，会编出无 TLS 的 curl），macOS 同样必须走 OpenSSL；
-        -- 且 curl 8.21 起要求 OpenSSL >= 3.0（lib/vtls/openssl.c 硬 #error），
-        -- 默认启用 openssl3，不要回退 openssl（xmake-repo 的 openssl 是 1.1.1-w）
-        if package:is_plat("linux", "android", "cross", "macosx", "iphoneos") then
+        -- Windows/MinGW 同样默认使用 OpenSSL 3，避免 Schannel 因吊销服务器离线
+        -- 返回 CRYPT_E_REVOCATION_OFFLINE；仍允许显式选择其他 TLS 配置。
+        -- macOS 必须使用 OpenSSL 3，curl 8.21 已不再支持 SecureTransport。
+        if package:is_plat("windows", "mingw", "linux", "android", "cross", "macosx", "iphoneos") then
             if package:config("openssl") == nil and package:config("openssl3") == nil and package:config("mbedtls") == nil then
                 package:config_set("openssl3", true)
             end
@@ -46,9 +45,8 @@ package("libcurl")
         elseif package:is_plat("linux") then
             package:add("syslinks", "pthread")
         elseif package:is_plat("windows", "mingw") then
-            -- libcurl 8.21（SCHANNEL）在 Windows 上的系统依赖（见其 CMakeLists.txt 的 CURL_LIBS）：
-            -- iphlpapi(if_nametoindex)、secur32(InitSecurityInterfaceA)、bcrypt(BCryptGenRandom)、
-            -- normaliz(IdnToAscii)。旧表缺这 4 个会导致消费方/test 链接报 LNK2019。
+            -- Windows uses OpenSSL 3, not Schannel. Retain the system libraries needed by
+            -- libcurl's Windows networking and name-resolution implementation.
             package:add("syslinks", "advapi32", "crypt32", "wldap32", "winmm", "ws2_32", "user32",
                          "iphlpapi", "secur32", "bcrypt", "normaliz")
         end
@@ -127,7 +125,7 @@ package("libcurl")
             table.insert(configs, "-DCURL_DISABLE_LDAP=ON")
         end
         if package:is_plat("windows", "mingw") then
-            table.insert(configs, "-DCURL_USE_SCHANNEL=ON")
+            table.insert(configs, "-DCURL_CA_NATIVE=ON")
         end
         if package:is_plat("windows") then
             table.insert(configs, "-DCURL_STATIC_CRT=" .. (package:config("vs_runtime"):startswith("MT") and "ON" or "OFF"))
@@ -170,8 +168,13 @@ package("libcurl")
             end
         end
         handledependency("brotli", "brotli", "BROTLI_INCLUDE_DIR", {BROTLICOMMON_LIBRARY = "brotlicommon", BROTLIDEC_LIBRARY = "brotlidec"})
-        handledependency("openssl", "openssl", "OPENSSL_INCLUDE_DIR", {OPENSSL_CRYPTO_LIBRARY = "crypto", OPENSSL_SSL_LIBRARY = "ssl"})
-        handledependency("openssl3", "openssl3", "OPENSSL_INCLUDE_DIR", {OPENSSL_CRYPTO_LIBRARY = "crypto", OPENSSL_SSL_LIBRARY = "ssl"})
+        if package:is_plat("windows", "mingw") and package:config("openssl3") then
+            -- OpenSSL 3 is the only supported OpenSSL backend on curl 8.21.
+            handledependency("openssl3", "openssl3", "OPENSSL_INCLUDE_DIR", {OPENSSL_CRYPTO_LIBRARY = "crypto", OPENSSL_SSL_LIBRARY = "ssl"})
+        else
+            handledependency("openssl", "openssl", "OPENSSL_INCLUDE_DIR", {OPENSSL_CRYPTO_LIBRARY = "crypto", OPENSSL_SSL_LIBRARY = "ssl"})
+            handledependency("openssl3", "openssl3", "OPENSSL_INCLUDE_DIR", {OPENSSL_CRYPTO_LIBRARY = "crypto", OPENSSL_SSL_LIBRARY = "ssl"})
+        end
         handledependency("mbedtls", "mbedtls", "MBEDTLS_INCLUDE_DIRS", {MBEDTLS_LIBRARY = "mbedtls", MBEDX509_LIBRARY = "mbedx509", MBEDCRYPTO_LIBRARY = "mbedcrypto"})
         handledependency("zlib", "zlib", "ZLIB_INCLUDE_DIR", "ZLIB_LIBRARY")
         handledependency("zstd", "zstd", "Zstd_INCLUDE_DIR", "Zstd_LIBRARY")

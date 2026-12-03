@@ -49,6 +49,11 @@ package("cpr")
         table.insert(configs, "-DCMAKE_BUILD_TYPE=" .. (package:debug() and "Debug" or "Release"))
         table.insert(configs, "-DBUILD_SHARED_LIBS=" .. (package:config("shared") and "ON" or "OFF"))
         table.insert(configs, "-DCPR_ENABLE_SSL=" .. (package:config("ssl") and "ON" or "OFF"))
+        if package:config("ssl") and package:is_plat("windows", "mingw") then
+            -- CPR 在 Windows 上默认选择 WinSSL；切换为 OpenSSL 时指定 libcurl 使用的安装。
+            table.insert(configs, "-DOPENSSL_ROOT_DIR=" .. package:dep("libcurl"):dep("openssl3"):installdir())
+            table.insert(configs, "-DCPR_FORCE_OPENSSL_BACKEND=ON")
+        end
 
         local opt = {}
         opt.packagedeps = {"libcurl"}
