@@ -28,8 +28,42 @@
 
 (define tutorial-ocr-demo-result-inserted? #f)
 
+;; 随包示例文档:安装目录里的只读资源,仅作为写出到临时目录的内容来源
+
 (define (tutorial-ocr-demo-document-path)
   (unix->url "$TEXMACS_PATH/plugins/tutorial/data/ocr-demo.tmu")
+) ;define
+
+;; 示例文档存放目录:文档目录下的 LiiiSTEM/no_name,目录本身按需创建
+
+(define (tutorial-ocr-demo-temp-dir)
+  (url-append (get-documents-path) "LiiiSTEM/no_name")
+) ;define
+
+(define (tutorial-ocr-demo-temp-path)
+  (url-append (tutorial-ocr-demo-temp-dir) "ocr-demo.tmu")
+) ;define
+
+;; Why: 示例文档只是借用该目录存放,不参与草稿机制,每次进入教程都整份覆盖,
+;;      不沿用旧副本;随包资源可能是只读文件(system-copy 会连同权限一起复制),
+;;      因此先删掉已有文件,再用 string-save 写出内容,得到可写副本,
+;;      教程才能往里插入识别结果。
+
+(define (tutorial-materialize-ocr-demo)
+  (with dir
+    (tutorial-ocr-demo-temp-dir)
+    (when (not (url-exists? dir))
+      (system-mkdir dir)
+    ) ;when
+  ) ;with
+  (with target
+    (tutorial-ocr-demo-temp-path)
+    (when (url-exists? target)
+      (system-remove target)
+    ) ;when
+    (string-save (string-load (tutorial-ocr-demo-document-path)) target)
+    target
+  ) ;with
 ) ;define
 
 (define (tutorial-ocr-demo-image-path)
@@ -65,7 +99,7 @@
 (tm-define (tutorial-prepare-ocr-demo)
   (if (not tutorial-ocr-demo-opened?)
     (begin
-      (load-document (tutorial-ocr-demo-document-path))
+      (load-document (tutorial-materialize-ocr-demo))
       (set! tutorial-ocr-demo-opened? #t)
     ) ;begin
   ) ;if
