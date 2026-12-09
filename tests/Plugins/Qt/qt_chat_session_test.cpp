@@ -1299,12 +1299,12 @@ TestChatSession::test_benchmark_getAllSessionIds_linear_scaling () {
   double per3= us3 / N3;
 
   // 验证总耗时的增长比：O(n) 时 us3/us1 应接近 N3/N1 = 4x，
-  // O(n^2) 退化时会接近 16x。给 8x 上限以容忍 CI 机器负载抖动。
+  // O(n^2) 退化时会接近 16x。macOS CI 曾测得 8.92x，放宽到 10x 以容忍计时抖动。
   double scaling32= us3 / us2; // 期望 ~2x
   double scaling31= us3 / us1; // 期望 ~4x
 
   QVERIFY2 (
-      scaling31 < 8.0,
+      scaling31 < 10.0,
       QString ("scaling us(N=800)/us(N=200) = %1x (expected ~4x for "
                "O(n), ~16x for O(n^2)); N=%2: %3us, N=%4: %5us, N=%6: %7us")
           .arg (scaling31, 0, 'f', 2)
