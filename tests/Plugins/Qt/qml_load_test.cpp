@@ -919,6 +919,9 @@ TestQmlLoad::test_updater_progress_loads () {
 
 void
 TestQmlLoad::test_updater_dialog_close_destroys_synchronously () {
+  QWidget owner;
+  owner.show ();
+  QApplication::setActiveWindow (&owner);
   cpp_updater_dialog_open (string ("Downloading the update..."));
   QPointer<QDialog> host;
   for (QWidget* w : QApplication::topLevelWidgets ()) {
@@ -930,6 +933,9 @@ TestQmlLoad::test_updater_dialog_close_destroys_synchronously () {
     }
   }
   QVERIFY (host != nullptr);
+  QCOMPARE (host->windowModality (), Qt::NonModal);
+  QCOMPARE (host->parentWidget (), &owner);
+  QVERIFY (host->testAttribute (Qt::WA_ShowWithoutActivating));
   QSignalSpy destroyedSpy (host.data (), &QObject::destroyed);
   cpp_updater_dialog_close ();
   // 必须同步析构（不等事件循环派发 DeferredDelete），否则随后 exec()+exit(0)

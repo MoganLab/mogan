@@ -104,7 +104,7 @@
 
 ;; ---- 下载中间态弹窗 ----
 ;; 切换通道确认后、检查尚未开始时即无条件打开非阻塞弹窗
-;; (cpp-updater-dialog-open → run_modal_qml_dialog 的 setModal+show,不嵌套事件
+;; (cpp-updater-dialog-open 使用非模态 show,不抢占输入、不嵌套事件
 ;; 循环,delayed 轮询照常跑),只显示无限转圈 + 文案,无进度条。打开时机固定在
 ;; updater-switch-channel 的确认之后,不再依赖状态机读到 AVAILABLE(2) 或
 ;; DOWNLOADING(3)——第二次切换时 auto-download-loop 可能已抢先触发下载,切换链
