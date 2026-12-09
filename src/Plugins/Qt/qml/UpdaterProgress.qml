@@ -1,5 +1,5 @@
 // UpdaterProgress.qml — 更新下载中间态弹窗（切换通道时的下载反馈）。
-// 走 run_modal_qml_dialog（setModal + show，非阻塞模态）：scheme 轮询链在状态
+// 非模态显示，不抢焦点或阻止主窗口最小化。scheme 轮询链在状态
 // 2（AVAILABLE，触发下载）时无条件打开本弹窗，不依赖 Velopack 是否报出
 // DOWNLOADING(3) 状态——下载可能已进行而状态机无输出，此时弹窗照常出现。
 // 只提示「正在下载」：无限转圈 + 已翻译文案，无进度条/百分比（不读

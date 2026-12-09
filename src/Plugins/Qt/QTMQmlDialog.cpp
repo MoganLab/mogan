@@ -37,6 +37,7 @@ using moebius::data::scm_unquote;
 using moebius::data::tree_to_scheme_tree;
 
 #include <QAbstractScrollArea>
+#include <QApplication>
 #include <QDialog>
 #include <QDir>
 #include <QQmlContext>
@@ -317,7 +318,7 @@ run_qml_dialog (
 }
 
 /**
- * @brief 非阻塞模态引擎（setModal + show）—— live 重绘对话框专用。
+ * @brief 使用 show() 异步显示；默认模态，下载进度提示不独占输入。
  *
  * 区别于 run_qml_dialog 的 exec：show() 不嵌套事件循环，主窗口 paint 照常（live
  * 写回 实时可见）；setModal(true) 让 Qt
@@ -332,19 +333,21 @@ run_qml_dialog (
  * @return 恒 0（不阻塞；调用方返回值仅测试钩子路径用）。
  */
 static int
-run_modal_qml_dialog (
+run_async_qml_dialog (
     const string& qml_url, const char* debug_tag,
     std::function<void (QQuickWidget*, QDialog*)> inject_context, int logic_w,
-    int logic_h) {
+    int logic_h, Qt::WindowModality modality= Qt::ApplicationModal) {
   static const bool resourceInitialized= [] () {
     Q_INIT_RESOURCE (moganqml);
     return true;
   }();
   (void) resourceInitialized;
-  QDialog* d=
-      new QDialog (nullptr, Qt::FramelessWindowHint | Qt::Dialog | Qt::Tool);
+  const bool passive= modality == Qt::NonModal;
+  QDialog*   d= new QDialog (passive ? QApplication::activeWindow () : nullptr,
+                           Qt::FramelessWindowHint | Qt::Tool);
   d->setAttribute (Qt::WA_DeleteOnClose);
-  d->setModal (true);
+  d->setAttribute (Qt::WA_ShowWithoutActivating, passive);
+  d->setWindowModality (modality);
   QQuickWidget* qw= setup_frameless_qml_host (*d);
   QVBoxLayout*  vl= static_cast<QVBoxLayout*> (d->layout ());
   inject_context (qw, d);
@@ -715,7 +718,7 @@ cpp_font_selector_dialog (int specs_key) {
     return r;
   }
   // 非阻塞模态（setModal + show）：host 堆分配，destroyed 自清 bridges。
-  run_modal_qml_dialog (
+  run_async_qml_dialog (
       "qrc:/qml/FontSelector.qml", "FontSelector.qml",
       [&] (QQuickWidget* qw, QDialog* host) {
         QmlDialogBridge*    closeBridge= inject_common_context (qw, *host);
@@ -750,7 +753,7 @@ cpp_paragraph_format_dialog (int specs_key) {
     r << tree ("ok");
     return r;
   }
-  run_modal_qml_dialog (
+  run_async_qml_dialog (
       "qrc:/qml/ParagraphFormat.qml", "ParagraphFormat.qml",
       [&] (QQuickWidget* qw, QDialog* host) {
         QmlDialogBridge*       closeBridge= inject_common_context (qw, *host);
@@ -850,7 +853,7 @@ cpp_version_dialog (string title, string message) {
 /**
  * @brief 打开更新下载中间态弹窗（声明/语义见 QTMQmlDialog.hpp）。
  *
- * @details 走 run_modal_qml_dialog（setModal + show，非阻塞模态）——切换通道的
+ * @details 仅显示非模态下载提示，不抢占输入，随所属窗口最小化。
  * 下载链由 scheme 轮询驱动（delayed），exec() 的嵌套事件循环会阻塞 poll 的
  * delayed 回调，下载期间弹窗会冻死轮询。弹窗只显示无限转圈 + 已翻译文案，无
  * 进度条：出现时机由 scheme 在触发下载时决定（不依赖 Velopack 是否报出
@@ -859,7 +862,7 @@ cpp_version_dialog (string title, string message) {
 void
 cpp_updater_dialog_open (string message) {
   if (g_updater_dialog_host) return; // 已打开不重复弹
-  run_modal_qml_dialog (
+  run_async_qml_dialog (
       "qrc:/qml/UpdaterProgress.qml", "updater progress dialog",
       [&] (QQuickWidget* qw, QDialog* host) {
         QmlDialogBridge* closeBridge= inject_common_context (qw, *host);
@@ -869,7 +872,7 @@ cpp_updater_dialog_open (string message) {
         QObject::connect (host, &QDialog::destroyed, closeBridge,
                           &QObject::deleteLater);
       },
-      420, 180);
+      420, 180, Qt::NonModal);
 }
 
 /**
@@ -917,7 +920,7 @@ void
 cpp_wait_dialog_open (string message, bool cancellable) {
   if (headless_mode) return;
   if (g_wait_dialog_host) return; // 已打开不重复弹
-  run_modal_qml_dialog (
+  run_async_qml_dialog (
       "qrc:/qml/WaitProgressDialog.qml", "wait progress dialog",
       [&] (QQuickWidget* qw, QDialog* host) {
         QmlDialogBridge*  closeBridge = inject_common_context (qw, *host);
