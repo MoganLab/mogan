@@ -23,6 +23,7 @@
 #include "scheme.hpp"
 #include "unicode.hpp"
 
+#include <climits>
 #include <QObject>
 #include <QPaintDevice>
 #include <QPainterPath>
@@ -196,7 +197,22 @@ qt_renderer_rep::set_clipping (DI x1, DI y1, DI x2, DI y2, bool restore) {
   decode (x1, y1);
   decode (x2, y2);
   if ((x1 < x2) && (y2 < y1)) {
-    QRect r (x1, y2, x2 - x1, y1 - y2);
+    // Compute width/height in 64-bit: on HiDPI (retina_factor=2) near the end of
+    // very long documents, x2-x1 or y1-y2 in device pixels can exceed INT_MAX.
+    DI dx= x2 - x1;
+    DI dy= y1 - y2;
+    // Clamp each value into the int range before building the QRect (whose
+    // constructor takes ints), so a huge clip stays a valid clip instead of
+    // wrapping around into an empty or inverted rectangle.
+    int qx1= (x1 < (DI) INT_MIN) ? INT_MIN : (x1 > (DI) INT_MAX ? INT_MAX
+                                                               : (int) x1);
+    int qy1= (y2 < (DI) INT_MIN) ? INT_MIN : (y2 > (DI) INT_MAX ? INT_MAX
+                                                               : (int) y2);
+    int qdx= (dx < (DI) INT_MIN) ? INT_MIN : (dx > (DI) INT_MAX ? INT_MAX
+                                                               : (int) dx);
+    int qdy= (dy < (DI) INT_MIN) ? INT_MIN : (dy > (DI) INT_MAX ? INT_MAX
+                                                               : (int) dy);
+    QRect r (qx1, qy1, qdx, qdy);
     painter->setClipRect (r);
   }
   else {
