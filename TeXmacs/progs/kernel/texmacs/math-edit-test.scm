@@ -87,4 +87,25 @@
   ) ;let*
 ) ;define
 
-(tm-define (regtest-math-edit) (test-inside-comment-or-balloon) (check-report))
+(define (test-allow-space-after)
+  ;; 蕴含箭头（⟹ 等）后允许空格，与 =0 之后一样可以累加成长间距；普通关系符与
+  ;; 前缀/中缀符号仍不允许（保持既有行为）。
+  (check (allow-space-after? "0") => #t)
+  (check (allow-space-after? "a") => #t)
+  (check (allow-space-after? "<Longrightarrow>") => #t)
+  (check (allow-space-after? "<Longrightarrowlim>") => #t)
+  (check (allow-space-after? "<Longleftarrow>") => #t)
+  (check (allow-space-after? "<implies>") => #t)
+  (check (allow-space-after? "=") => #f)
+  (check (allow-space-after? "<less>") => #f)
+  (check (allow-space-after? "<rightarrow>") => #f)
+  (check (allow-space-after? "<forall>") => #f)
+  (check (allow-space-after? "(") => #f)
+  (check (allow-space-after? "") => #t)
+) ;define
+
+(tm-define (regtest-math-edit)
+  (test-inside-comment-or-balloon)
+  (test-allow-space-after)
+  (check-report)
+) ;tm-define
