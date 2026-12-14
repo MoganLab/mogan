@@ -42,12 +42,17 @@
       (let* ((s (tm->string b))
              (last (and (!= s "") (tmstring-reverse-ref s 0)))
              (type (and last (math-symbol-type last)))
+             ;; 蕴含箭头（⟹ 等）后允许空格，使其与 =0 之后一样可累加成长间距
+             (imply (and last (string-starts? (math-symbol-group last) "Imply-")))
             ) ;
-        (nin? type
-          (list "prefix" "infix" "separator" "prefix-infix" "opening-bracket"
-            "middle-bracket"
-          ) ;list
-        ) ;nin?
+        (cond (imply #t)
+              (else (nin? type
+                      (list "prefix" "infix" "separator" "prefix-infix"
+                        "opening-bracket" "middle-bracket"
+                      ) ;list
+                    ) ;nin?
+              ) ;else
+        ) ;cond
       ) ;let*
     ) ;or
   ) ;and
