@@ -19,9 +19,9 @@
  * @brief 模型菜单项数据（值类型；统一字段的 Qt 消费子集 + 发送所需字段）。
  */
 struct ChatModelInfo {
-  string key;  ///< = 真实模型 id（如 "kimi-k3"），菜单键/manifest/协议共用
-  string name; ///< 显示名，缺省 = key
-  string icon; ///< 图标名，空串显示占位圆点
+  string key; ///< = 真实模型 id（如 "kimi-k3.1-pro"），菜单键/manifest/协议共用
+  string name;                ///< 显示名，缺省 = key
+  string icon;                ///< 图标名，空串显示占位圆点
   string description;         ///< 徽标文字，空串不渲染
   string dscColor;            ///< "red" | "orange"，未知按 orange
   bool   allowThinking= true; ///< 是否允许推理模式，缺省 true
@@ -36,7 +36,7 @@ struct ChatModelInfo {
  *
  * 路径规则：$TEXMACS_HOME_PATH/plugins/llm/data/liii_llm_menu.json
  * 优先，否则 $TEXMACS_PATH/plugins/llm/data/liii_llm_menu.json。
- * 文件不存在或解析失败时使用内置兜底清单（Kimi-VLM 单条目）。
+ * 文件不存在或解析失败时使用内置兜底清单（K3.1 Pro 单条目）。
  */
 class ChatModelStore {
 public:
@@ -56,6 +56,9 @@ public:
    * @brief 清单是否包含指定模型 key。
    */
   bool contains (const string& key) const;
+
+  /// 优先保留清单中的会话模型，已下线的 Kimi 旧键优先升级到新版。
+  string resolveSessionKey (string key) const;
 
   /**
    * @brief 查找指定 key 的模型信息。

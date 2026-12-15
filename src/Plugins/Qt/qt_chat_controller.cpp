@@ -1099,10 +1099,11 @@ void
 ChatController::activateSession (const string& sessionId) {
   if (!view_) return;
 
-  // 模型不在清单内（manifest 旧值或空值）时内存回退默认模型，不回写 manifest
+  // 仅在内存中解析旧会话的模型，激活时不回写 manifest。
   ChatSession* s= sessionManager_.getSession (sessionId);
-  if (s && !modelStore_.contains (s->model)) {
-    sessionManager_.setModel (sessionId, modelStore_.defaultKey ());
+  if (s) {
+    string key= modelStore_.resolveSessionKey (s->model);
+    if (key != s->model) sessionManager_.setModel (sessionId, key);
   }
 
   // 切换 session 时隐藏悬浮搜索栏
