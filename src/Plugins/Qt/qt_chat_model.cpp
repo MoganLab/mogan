@@ -83,7 +83,8 @@ resolve_default_key (const QList<ChatModelInfo>& models,
 }
 
 /// 清单文件在安装树中的相对路径（HOME/PATH 根目录之后的部分）
-constexpr const char* kMenuRelPath= "plugins/llm/data/liii_llm_menu.json";
+constexpr const char* kMenuRelPath = "plugins/llm/data/liii_llm_menu.json";
+constexpr const char* kKimiModelKey= "kimi-k3.1-pro";
 
 } // namespace
 
@@ -159,12 +160,12 @@ ChatModelStore::ChatModelStore () {
     }
   }
 
-  // 兜底清单：与 main 既有行为一致（模型名 Kimi-VLM），无清单文件时
-  // 菜单仅此一项且选中，发送/持久化/恢复不受影响
+  // 旧别名 Kimi-VLM 在插件中仍映射到 K3，兜底时也要发送真实模型 ID。
   ChatModelInfo fallback;
-  fallback.key = "Kimi-VLM";
-  fallback.name= "K3";
-  fallback.icon= "kimi";
+  fallback.key    = kKimiModelKey;
+  fallback.name   = "K3.1 Pro";
+  fallback.icon   = "kimi";
+  fallback.baseUrl= "/api/v1/ai/kimi/chat";
   models_.append (fallback);
   defaultKey_  = fallback.key;
   translateKey_= fallback.key;
@@ -184,6 +185,14 @@ ChatModelStore::contains (const string& key) const {
     if (info.key == key) return true;
   }
   return false;
+}
+
+string
+ChatModelStore::resolveSessionKey (string key) const {
+  if (contains (key)) return key;
+  if ((key == "kimi-k3" || key == "Kimi-VLM") && contains (kKimiModelKey))
+    return kKimiModelKey;
+  return defaultKey_;
 }
 
 ChatModelInfo

@@ -3,8 +3,8 @@
   "translate_model": "deepseek-v4-pro",
   "models": [
     {
-      "model": "kimi-k3",
-      "name": "K3",
+      "model": "kimi-k3.1-pro",
+      "name": "K3.1 Pro",
       "base_url": "/api/v1/ai/kimi/chat",
       "thinking": true,
       "search": true,

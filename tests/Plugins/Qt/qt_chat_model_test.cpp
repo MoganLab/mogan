@@ -39,6 +39,8 @@ private slots:
   void test_parse_old_format ();
 
   // === ChatModelStore ===
+  void test_store_bundled_menu ();
+  void test_resolve_session_custom_menu ();
   void test_store_builtin_fallback ();
   void test_store_loads_home_menu ();
   void test_store_home_takes_priority ();
@@ -258,6 +260,45 @@ TestChatModel::test_parse_old_format () {
 // === ChatModelStore ===
 
 void
+TestChatModel::test_store_bundled_menu () {
+  // xmake 提供源码树的 TEXMACS_PATH，保持用户清单隔离。
+  QVERIFY (!savedPath_.isEmpty ());
+  qputenv ("TEXMACS_PATH", savedPath_);
+
+  ChatModelStore store;
+  QVERIFY (store.defaultKey () == string ("deepseek-v4-flash"));
+  QVERIFY (store.translateKey () == string ("deepseek-v4-pro"));
+  QVERIFY (!store.contains ("kimi-k3"));
+  QVERIFY (store.resolveSessionKey ("kimi-k3") == string ("kimi-k3.1-pro"));
+  QVERIFY (store.resolveSessionKey ("Kimi-VLM") == string ("kimi-k3.1-pro"));
+  QVERIFY (store.resolveSessionKey ("unknown") == store.defaultKey ());
+  ChatModelInfo m= store.find ("kimi-k3.1-pro");
+  QVERIFY (m.name == string ("K3.1 Pro"));
+  QVERIFY (m.baseUrl == string ("/api/v1/ai/kimi/chat"));
+  QVERIFY (m.icon == string ("kimi"));
+  QVERIFY (m.allowThinking && m.allowSearch);
+}
+
+void
+TestChatModel::test_resolve_session_custom_menu () {
+  QTemporaryDir home;
+  QVERIFY (home.isValid ());
+  qputenv ("TEXMACS_HOME_PATH", home.path ().toUtf8 ());
+  QVERIFY (write_menu_file (
+      home.path (),
+      R"({"models":[{"model":"custom"},{"model":"kimi-k3"},{"model":"kimi-k3.1-pro"}]})"));
+  ChatModelStore store;
+  QVERIFY (store.resolveSessionKey ("kimi-k3") == string ("kimi-k3"));
+  QVERIFY (store.resolveSessionKey ("kimi-k3.1-pro") ==
+           string ("kimi-k3.1-pro"));
+
+  QVERIFY (
+      write_menu_file (home.path (), R"({"models":[{"model":"custom"}]})"));
+  ChatModelStore customOnly;
+  QVERIFY (customOnly.resolveSessionKey ("kimi-k3") == string ("custom"));
+}
+
+void
 TestChatModel::test_store_builtin_fallback () {
   // 两个路径环境变量均不指向存在文件 → 内置兜底清单
   QTemporaryDir missing;
@@ -268,11 +309,12 @@ TestChatModel::test_store_builtin_fallback () {
   ChatModelStore store;
   QCOMPARE (store.models ().size (), 1);
   ChatModelInfo m= store.models ().first ();
-  QVERIFY (m.key == string ("Kimi-VLM"));
-  QVERIFY (m.name == string ("K3"));
+  QVERIFY (m.key == string ("kimi-k3.1-pro"));
+  QVERIFY (m.name == string ("K3.1 Pro"));
+  QVERIFY (m.baseUrl == string ("/api/v1/ai/kimi/chat"));
   QVERIFY (m.icon == string ("kimi"));
-  QVERIFY (store.defaultKey () == string ("Kimi-VLM"));
-  QVERIFY (store.translateKey () == string ("Kimi-VLM"));
+  QVERIFY (store.defaultKey () == m.key);
+  QVERIFY (store.translateKey () == m.key);
 }
 
 void
@@ -362,8 +404,9 @@ TestChatModel::test_store_translate_model_falls_back_to_default () {
 
 void
 TestChatModel::test_contains () {
-  ChatModelStore store; // 兜底清单：Kimi-VLM 单条目
-  QVERIFY (store.contains ("Kimi-VLM"));
+  ChatModelStore store;
+  QVERIFY (store.contains ("kimi-k3.1-pro"));
+  QVERIFY (!store.contains ("Kimi-VLM"));
   QVERIFY (!store.contains ("kimi-k3"));
   QVERIFY (!store.contains ("")); // 空键不在清单内
 }
@@ -371,9 +414,9 @@ TestChatModel::test_contains () {
 void
 TestChatModel::test_find () {
   ChatModelStore store;
-  ChatModelInfo  m= store.find ("Kimi-VLM");
-  QVERIFY (m.key == string ("Kimi-VLM"));
-  QVERIFY (m.name == string ("K3"));
+  ChatModelInfo  m= store.find ("kimi-k3.1-pro");
+  QVERIFY (m.key == string ("kimi-k3.1-pro"));
+  QVERIFY (m.name == string ("K3.1 Pro"));
   QVERIFY (m.icon == string ("kimi"));
 }
 
