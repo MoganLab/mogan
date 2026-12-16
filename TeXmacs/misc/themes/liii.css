@@ -1123,51 +1123,51 @@ QLabel#login-update-title {
 }
 
 /****************************************************************************
-* 启动标签页样式 (Startup Tab) - 墨绿主题
-* 主色: #215a6a (深墨绿)
-* 辅色: #2791ad (浅墨绿/青色)
-* 文字: 白色 / 黑色
+* 启动标签页样式 (Startup Tab) - 浅色主题
 ****************************************************************************/
 
-/* 启动标签页主窗口 - 左侧导航栏 */
-QWidget#startup-tab-sidebar {
-  background-color: #215a6a;
+/* 分类异步加载前后，容器与侧栏保持同色 */
+QWidget#startup-tab-sidebar,
+QWidget#startup-tab-category-container {
+  background-color: #F3F3F4;
 }
 
 /* 导航栏分组标题 */
 QLabel#startup-tab-nav-title {
-  color: rgba(255, 255, 255, 0.6);
+  color: #62666D;
+  background-color: transparent;
   font-weight: bold;
 }
 
 /* 导航按钮 - 普通状态 */
 QPushButton#startup-tab-nav-btn {
-  color: #ffffff;
+  color: #202124;
   background-color: transparent;
   border: none;
   text-align: center;
 }
 
 QPushButton#startup-tab-nav-btn:hover {
-  background-color: rgba(255, 255, 255, 0.15);
+  background-color: #EDEEF0;
 }
 
-/* 导航按钮 - 选中状态 */
-QPushButton#startup-tab-nav-btn:checked {
-  background-color: #2791ad;
+/* 悬停时保留当前页的选中样式 */
+QPushButton#startup-tab-nav-btn:checked,
+QPushButton#startup-tab-nav-btn:checked:hover {
+  background-color: #E6E7E9;
+  font-weight: 600;
 }
 
-/* 退出按钮 */
+/* 退出按钮保留边框占位 */
 QPushButton#startup-tab-quit-btn {
-  color: #ffffff;
+  color: #62666D;
   background-color: transparent;
-  border: 1px solid rgba(255, 255, 255, 0.5);
+  border: 1px solid transparent;
   text-align: center;
 }
 
 QPushButton#startup-tab-quit-btn:hover {
-  background-color: rgba(255, 255, 255, 0.2);
-  border-color: #ffffff;
+  background-color: #EDEEF0;
 }
 
 /* 右侧内容区 */

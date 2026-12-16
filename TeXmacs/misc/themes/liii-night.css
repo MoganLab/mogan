@@ -1118,66 +1118,51 @@ QWidget#auxiliary_container {
 }
 
 /****************************************************************************
-* 启动标签页样式 (Startup Tab) - 墨绿主题 Dark Mode
-* 主色: #215a6a (深墨绿)
-* 辅色: #2791ad (浅墨绿/青色)
-* 文字: 白色 / 黑色
+* 启动标签页样式 (Startup Tab) - 深色主题
 ****************************************************************************/
 
-/* 启动标签页主窗口 - 左侧导航栏
-   使用更具体的选择器覆盖 centralWidget QWidget 的定义 */
-QWidget#centralWidget QWidget#startup-tab-sidebar {
-  background-color: #215a6a;
-}
-
+/* 分类异步加载前后，容器与侧栏保持同色 */
+QWidget#centralWidget QWidget#startup-tab-sidebar,
 QWidget#centralWidget QWidget#startup-tab-category-container {
-  background-color: #215a6a;
+  background-color: #1C1D1F;
 }
 
 /* 导航栏分组标题 */
-QLabel#startup-tab-nav-title {
-  color: rgba(255, 255, 255, 0.6);
+QWidget#centralWidget QLabel#startup-tab-nav-title {
+  color: #B1B5BC;
+  background-color: transparent;
   font-weight: bold;
 }
 
-QWidget#centralWidget QLabel#startup-tab-nav-title {
-  background-color: transparent;
-}
-
 /* 导航按钮 - 普通状态 */
-QPushButton#startup-tab-nav-btn {
-  color: #ffffff;
+QWidget#centralWidget QPushButton#startup-tab-nav-btn {
+  color: #F5F5F6;
+  background-color: transparent;
   border: none;
   text-align: center;
 }
 
-QWidget#centralWidget QPushButton#startup-tab-nav-btn {
-  background-color: transparent;
-}
-
 QWidget#centralWidget QPushButton#startup-tab-nav-btn:hover {
-  background-color: rgba(255, 255, 255, 0.15);
+  background-color: #303236;
 }
 
-/* 导航按钮 - 选中状态 */
-QWidget#centralWidget QPushButton#startup-tab-nav-btn:checked {
-  background-color: #2791ad;
+/* 悬停时保留当前页的选中样式 */
+QWidget#centralWidget QPushButton#startup-tab-nav-btn:checked,
+QWidget#centralWidget QPushButton#startup-tab-nav-btn:checked:hover {
+  background-color: #383A3E;
+  font-weight: 600;
 }
 
-/* 退出按钮 */
-QPushButton#startup-tab-quit-btn {
-  color: #ffffff;
-  border: 1px solid rgba(255, 255, 255, 0.5);
+/* 退出按钮保留边框占位 */
+QWidget#centralWidget QPushButton#startup-tab-quit-btn {
+  color: #B1B5BC;
+  background-color: transparent;
+  border: 1px solid transparent;
   text-align: center;
 }
 
-QWidget#centralWidget QPushButton#startup-tab-quit-btn {
-  background-color: transparent;
-}
-
 QWidget#centralWidget QPushButton#startup-tab-quit-btn:hover {
-  background-color: rgba(255, 255, 255, 0.2);
-  border-color: #ffffff;
+  background-color: #303236;
 }
 
 /* 右侧内容区 */
