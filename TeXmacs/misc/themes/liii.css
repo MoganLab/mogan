@@ -60,11 +60,23 @@ QMenuBar::item:pressed {
   color: #ffffff;
 }
 
+/* 编辑器窗口内的顶层菜单 */
+QToolBar#menuToolBar QMenuBar,
+QToolBar#menuToolBar QMenuBar QWidget {
+  background: #f8f8f8;
+}
+
+QToolBar#menuToolBar QMenuBar::item:selected,
+QToolBar#menuToolBar QMenuBar::item:pressed {
+  background: #d3e9ef;
+  color: #202020;
+}
+
 /****************************************************************************
 * 标题栏样式
 ****************************************************************************/
 QWK--WindowBar {
-    background-color: #f3f3f3;
+  background-color: #f8f8f8;
 }
 
 QWK--WindowBar QAbstractButton#icon-button {
@@ -162,6 +174,14 @@ QToolBar {
   max-height: 36px !important;
 }
 
+QToolBar#menuToolBar,
+QToolBar#mainToolBar,
+QToolBar#modeToolBar,
+QToolBar#focusToolBar,
+QToolBar#userToolBar {
+  background: #f8f8f8;
+}
+
 QToolBar#focusToolBar,
 QToolBar#modeToolBar,
 QToolBar#mainToolBar,
@@ -193,6 +213,19 @@ QToolButton:checked {
 
 QToolButton:checked:hover {
   background: rgba(57, 177, 228, 0.3);
+}
+
+QToolBar#menuToolBar QToolButton:checked,
+QToolBar#menuToolBar QToolButton:checked:hover,
+QToolBar#mainToolBar QToolButton:checked,
+QToolBar#mainToolBar QToolButton:checked:hover,
+QToolBar#modeToolBar QToolButton:checked,
+QToolBar#modeToolBar QToolButton:checked:hover,
+QToolBar#focusToolBar QToolButton:checked,
+QToolBar#focusToolBar QToolButton:checked:hover,
+QToolBar#userToolBar QToolButton:checked,
+QToolBar#userToolBar QToolButton:checked:hover {
+  background: #d3e9ef;
 }
 
 QToolButton::menu-indicator {
@@ -382,7 +415,8 @@ QTMTabPage:hover {
   border-color: #DADADA;
 }
 
-QTMTabPage:checked {
+QTMTabPage:checked,
+QTMTabPage:checked:hover {
   background-color: #FFFFFF;
   border: 1px solid #CFCFCF;
 }
@@ -1172,7 +1206,7 @@ QPushButton#startup-tab-quit-btn:hover {
 
 /* 右侧内容区 */
 QWidget#startup-tab-content {
-  background-color: #f3f3f3;
+  background-color: #f8f8f8;
 }
 
 /* 页面描述文字 */
@@ -1254,7 +1288,7 @@ QListWidget#recent-docs-list::item:hover {
 }
 
 QListWidget#recent-docs-list::item:selected {
-  background-color: #e8f3f7;
+  background-color: #d3e9ef;
 }
 
 QWidget#startup-tab-recent-item {
