@@ -164,6 +164,12 @@ edit_main_rep::notify_page_change () {
   if (is_attached (this)) send_invalidate_all (this);
 }
 
+void
+edit_main_rep::refresh_document_outline () {
+  if (is_attached (this))
+    ::send (get_window (this), SLOT_REFRESH_DOCUMENT_OUTLINE);
+}
+
 string
 edit_main_rep::get_metadata (string kind) {
   string var= "global-" * kind;

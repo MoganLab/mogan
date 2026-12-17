@@ -94,6 +94,7 @@ enum slot_id {
   SLOT_FILE,
   SLOT_DIRECTORY,
   SLOT_CHAT_SIDEBAR_VISIBILITY,
+  SLOT_REFRESH_DOCUMENT_OUTLINE,
 
   slot_id__LAST // Please leave last and don't assign integer values to members
 };

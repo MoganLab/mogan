@@ -90,6 +90,8 @@ slot_name (const slot s) {
                              "SLOT_INPUT_PROPOSAL",
                              "SLOT_FILE",
                              "SLOT_DIRECTORY",
+                             "SLOT_CHAT_SIDEBAR_VISIBILITY",
+                             "SLOT_REFRESH_DOCUMENT_OUTLINE",
 
                              "slot_id__LAST"};
 

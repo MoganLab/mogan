@@ -625,6 +625,7 @@ public:
   virtual url         get_name ()                                        = 0;
   virtual void        focus_on_this_editor ()                            = 0;
   virtual void        notify_page_change ()                              = 0;
+  virtual void        refresh_document_outline ()                        = 0;
   virtual string      get_metadata (string kind)                         = 0;
   virtual int         nr_pages ()                                        = 0;
   virtual void print_doc (url ps_name, bool to_file, int first, int last)= 0;

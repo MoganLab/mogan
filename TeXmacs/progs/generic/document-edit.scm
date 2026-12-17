@@ -607,16 +607,22 @@
   (set-cursor-style "wait")
   (for (.. 0 doc-update-times)
     (delayed (:idle 1)
-      (cursor-after (cond ((== what "all")
-                           (generate-all-aux)
-                           (inclusions-gc)
-                           (picture-gc)
-                           (wait-update-current-buffer)
-                          ) ;
-                          ((== what "bibliography") (generate-all-aux) (wait-update-current-buffer))
-                          ((== what "buffer") (wait-update-current-buffer))
-                          (else (generate-aux what))
-                    ) ;cond
+      (cursor-after
+        (cond ((== what "all")
+               (generate-all-aux)
+               (inclusions-gc)
+               (picture-gc)
+               (wait-update-current-buffer)
+               (refresh-document-outline)
+              ) ;
+              ((== what "bibliography") (generate-all-aux) (wait-update-current-buffer))
+              ((== what "buffer") (wait-update-current-buffer))
+              (else (generate-aux what)
+                (when (== what "table-of-contents")
+                  (refresh-document-outline)
+                ) ;when
+              ) ;else
+        ) ;cond
       ) ;cursor-after
     ) ;delayed
   ) ;for
