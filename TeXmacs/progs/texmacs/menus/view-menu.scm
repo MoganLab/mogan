@@ -146,7 +146,6 @@
   ) ;if
   ;; ("User provided icons" (toggle-visible-icon-bar 3))
   ("Status bar" (toggle-visible-footer))
-  ("Outline" (toggle-outline-sidebar))
   (if (with-developer-tool?)
    ("Left side tools" (toggle-visible-side-tools 1))
    ("Right side tools" (toggle-visible-side-tools 0))
