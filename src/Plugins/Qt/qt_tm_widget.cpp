@@ -1984,6 +1984,10 @@ qt_tm_widget_rep::send (slot s, blackbox val) {
   case SLOT_MOUSE_GRAB:
     main_widget->send (s, val);
     return;
+  case SLOT_REFRESH_DOCUMENT_OUTLINE:
+    if (pdfOutlineDock && is_editor_tab_mode ())
+      pdfOutlineDock->loadDocumentOutline ();
+    return;
   case SLOT_KEYBOARD_FOCUS: {
     check_type<bool> (val, s);
     bool focus= open_box<bool> (val);

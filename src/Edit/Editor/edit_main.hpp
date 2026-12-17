@@ -61,6 +61,7 @@ public:
   url  get_name ();
   void focus_on_this_editor ();
   void notify_page_change ();
+  void refresh_document_outline () override;
 
   string get_metadata (string kind);
   int    nr_pages ();

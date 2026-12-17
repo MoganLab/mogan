@@ -2087,6 +2087,11 @@ function main()
                 ret_type = "void"
             },
             {
+                scm_name = "refresh-document-outline",
+                cpp_name = "refresh_document_outline",
+                ret_type = "void"
+            },
+            {
                 scm_name = "notify-change",
                 cpp_name = "notify_change",
                 ret_type = "void",
