@@ -99,6 +99,31 @@
   ) ;for-each
 ) ;define
 
+(define (test-bold-calligraphic-latin-candidates)
+  (for-each
+    (lambda (ch)
+      (let* ((letter (string ch))
+             (key (string-append letter " " letter))
+             (bold (string-append "<b-cal-" letter ">"))
+             ;; I I 的第一次 Tab 保留给二重积分。
+             (tabs (if (string=? letter "I") 9 8))
+             (last-key (string-append key (apply string-append (make-list tabs " tab"))))
+             (menu (math-tabcycle-symbols (string-append key " tab")))
+            ) ;
+        (check (list-take-right (map cadr menu) 2)
+          =>
+          (list (string-append letter letter) bold)
+        ) ;check
+        (check (last (math-tabcycle-symbols last-key))
+          =>
+          (list 'symbol-completion* bold)
+        ) ;check
+      ) ;let*
+    ) ;lambda
+    (string->list "ABCDEFGHIJKLMNOPQRSTUVWXYZ")
+  ) ;for-each
+) ;define
+
 (define (test-math-tabcycle-symbols)
   (check (math-tabcycle-symbols "a")
     =>
@@ -146,6 +171,7 @@
   (make 'math)
   (test-kbd-find-prefix)
   (test-bold-greek-shortcuts)
+  (test-bold-calligraphic-latin-candidates)
   (test-math-tabcycle-symbols)
   (check-report)
 ) ;tm-define
