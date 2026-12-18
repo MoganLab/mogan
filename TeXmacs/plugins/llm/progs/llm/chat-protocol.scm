@@ -171,7 +171,15 @@
           (plugin-next lan ses)
           (begin
             (plugin-write lan ses input :session)
-            (with p (plugin-prompt lan ses) (when (tree? p) (tree-set out :up 0 p)))
+            ;; 缓存的提示符也要通过系统写入更新只读消息区。
+            (with p
+              (plugin-prompt lan ses)
+              (when (tree? p)
+                (chat-tab-with-buffer (chat-tab-session->message-buffer session-id)
+                  (tree-set out :up 0 p)
+                ) ;chat-tab-with-buffer
+              ) ;when
+            ) ;with
           ) ;begin
         ) ;if
       ) ;with
