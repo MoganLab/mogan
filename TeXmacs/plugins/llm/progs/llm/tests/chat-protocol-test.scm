@@ -28,6 +28,17 @@
 
 (tm-define (connection-defined? name) #f)
 
+;; 模拟已有连接的待发送队列和缓存提示符，直接执行发送回调。
+
+(define chat-test-pending '())
+
+(define chat-test-writes 0)
+(tm-define (pending-ref lan ses) chat-test-pending)
+(tm-define (plugin-prompt lan ses) (tree 'document "llm> "))
+(tm-define (plugin-write lan ses t mode)
+  (set! chat-test-writes (+ chat-test-writes 1))
+) ;tm-define
+
 ;; 复用 chat-tree-ops 的 stree 拍平（仿 chat-tree-ops-test 直接加载模块文件）
 (load "./TeXmacs/plugins/llm/progs/llm/chat-tree-ops.scm")
 (load "./TeXmacs/plugins/llm/progs/llm/chat-protocol.scm")
@@ -926,6 +937,38 @@
   ) ;let
 ) ;define
 
+(define (test-chat-send-cached-prompt)
+  (let* ((sid "test-cached-prompt")
+         (msg (chat-tab-session->message-buffer sid))
+         (input (chat-tab-session->input-buffer sid))
+        ) ;
+    (buffer-set-body msg
+      '(document (unfolded-io-text (document "model> ")
+                   (document "hello")
+                   (document "")))
+    ) ;buffer-set-body
+    (buffer-set-body input '(document ""))
+    (switch-to-buffer msg)
+    (check (read-only?) => #t)
+    (switch-to-buffer input)
+    (let* ((round (tree-ref (buffer-get-body msg) 0))
+           (out (tree-ref round 2))
+           (entry (chat-tab-session-encode (tree 'document "hello") sid out '()))
+          ) ;
+      (set! chat-test-writes 0)
+      (set! chat-test-pending (list entry))
+      (chat-tab-session-do "llm" (string-append "chat-tab:" sid))
+      (chat-tab-session-detach entry)
+      (set! chat-test-pending '())
+      (check chat-test-writes => 1)
+      (check (tree->stree (tree-ref round 0)) => '(document "llm> "))
+      (check (current-buffer) => input)
+      (switch-to-buffer msg)
+      (check (read-only?) => #t)
+    ) ;let*
+  ) ;let*
+) ;define
+
 ;;; ---------- 测试套件入口 ----------
 
 (tm-define (regtest-chat-protocol)
@@ -954,5 +997,6 @@
   (test-chat-wire-encoding)
   (test-read-paragraph-eof-marker)
   (test-chat-message-readonly-permission)
+  (test-chat-send-cached-prompt)
   (check-report)
 ) ;tm-define
