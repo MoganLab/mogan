@@ -105,18 +105,20 @@
       (let* ((letter (string ch))
              (key (string-append letter " " letter))
              (bold (string-append "<b-cal-" letter ">"))
+             (plain (string-append letter letter))
              ;; I I 的第一次 Tab 保留给二重积分。
-             (tabs (if (string=? letter "I") 9 8))
-             (last-key (string-append key (apply string-append (make-list tabs " tab"))))
+             (tabs (if (string=? letter "I") 8 7))
+             (bold-key (string-append key (apply string-append (make-list tabs " tab"))))
              (menu (math-tabcycle-symbols (string-append key " tab")))
             ) ;
-        (check (list-take-right (map cadr menu) 2)
+        (check (list-take-right (map cadr menu) 2) => (list bold plain))
+        (check (list-take-right (math-tabcycle-symbols bold-key) 2)
           =>
-          (list (string-append letter letter) bold)
+          (list (list 'symbol-completion* bold) (list 'symbol-completion plain))
         ) ;check
-        (check (last (math-tabcycle-symbols last-key))
+        (check (last (math-tabcycle-symbols (string-append bold-key " tab")))
           =>
-          (list 'symbol-completion* bold)
+          (list 'symbol-completion* plain)
         ) ;check
       ) ;let*
     ) ;lambda
