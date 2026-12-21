@@ -1338,6 +1338,14 @@ smart_font_rep::resolve (string c) {
         }
       }
     }
+    // 文档字体缺字时，优先尝试可用的中文字体，避免通用替代字体缺少简体字。
+    if (attempt == 1 && range == "cjk") {
+      string chinese= default_chinese_font_name ();
+      if (chinese != "roman") {
+        int nr= resolve (c, "cjk=" * chinese, 1);
+        if (nr >= 0) return nr;
+      }
+    }
   }
 
   string sf= substitute_math_letter (c, math_kind);

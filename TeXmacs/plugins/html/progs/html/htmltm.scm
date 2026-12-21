@@ -665,8 +665,8 @@
 
 ;; ChatGPT 行间公式判定：style 含 display:block，或首个子节点为 katex-display
 ;;
-;; ChatGPT 新版前端（KaTeX 客户端布局）不再输出 katex-mathml / MathML，
-;; LaTeX 源码改放在 role="math" 节点的 data-math-source 属性（aria-label 兜底）；
+;; 部分 ChatGPT 前端将 LaTeX 源码放在 role="math" 节点的
+;; data-math-source 属性（aria-label 兜底）。
 ;; 源码不含定界符，htmltm-span 按行内/行间包上 \( \) 或 \[ \] 后走标准 LaTeX 导入
 
 (define (htmltm-chatgpt-display? a c)
@@ -1050,4 +1050,179 @@
   (:type (-> stree stree))
   (:synopsis "Convert a parsed HTML stree @t into a TeXmacs stree.")
   (tree->stree (clean-html (convert-html-texmacs html)))
+) ;tm-define
+
+;; 魔法粘贴单独处理剪贴板中 MathML 的 TeX 注解，不改变常规 MathML 导入偏好。
+
+(define (htmltm-child t names)
+  (list-find (sxml-content t) (lambda (x) (and (pair? x) (memq (car x) names))))
+) ;define
+
+(define (htmltm-math-source semantics)
+  (and-let*
+   ((annotation
+      (list-find (sxml-content semantics)
+        (lambda (x)
+          (and (pair? x)
+            (memq (car x) '(m:annotation h:annotation))
+            (== (sxml-attr x 'encoding) "application/x-tex")
+          ) ;and
+        ) ;lambda
+      ) ;list-find
+    ) ;annotation
+    (content (sxml-content annotation))
+    ((list-every string? content))
+    (src (tm-string-trim-both (apply string-append content)))
+   ) ;
+   (and (not (string-null? src)) src)
+  ) ;and-let*
+) ;define
+
+(define (htmltm-has-class? t name)
+  (and (sxml-element? t)
+    (member name
+      (string-decompose (or (shtml-attr-non-null (sxml-attr-list t) 'class) "") " ")
+    ) ;member
+  ) ;and
+) ;define
+
+;; Chrome 原生复制可能省略隐藏的 annotation。仅在 KaTeX 数学层中
+;; 复用其余的 MathML 结构，普通网页中的无注解 MathML 仍走原路径。
+
+(define (htmltm-complete-mathml? t)
+  ;; 局部划选可能截断上下标或分式，避免把导入器的错误提示插入文档。
+  (let ((children (list-filter (sxml-content t) sxml-element?)))
+    (and
+      (case (car t)
+            ((m:msub m:msup m:mfrac m:mroot m:mover m:munder) (== (length children) 2))
+            ((m:msubsup m:munderover) (== (length children) 3))
+            (else #t)
+      ) ;case
+      (list-every htmltm-complete-mathml? children)
+    ) ;and
+  ) ;let
+) ;define
+
+(define (htmltm-clipboard-formula t block? katex?)
+  (and-let*
+   (((memq (car t) '(m:math h:math)))
+    (semantics (htmltm-child t '(m:semantics h:semantics)))
+   ) ;
+   (cond
+    ((htmltm-math-source semantics)
+     =>
+     (lambda (src)
+       (let ((span `(h:span (@ (role "math") (data-math-source ,src)))))
+         (if (or block? (== (sxml-attr t 'display) "block"))
+           (sxml-set-attr span '(style "display:block"))
+           span
+         ) ;if
+       ) ;let
+     ) ;lambda
+    ) ;
+    ((and katex? (not (htmltm-child semantics '(m:annotation h:annotation))))
+     ;; 无 xmlns 的 HTML5 math 默认按块导入，统一为 MathML 后再判断行间标记。
+     (and-let*
+      ((math (if (eq? (car t) 'h:math) (replace-nsprefix-in-stree t "h:" "m:") t))
+       (row (htmltm-child (htmltm-child math '(m:semantics)) '(m:mrow)))
+       ((list-any sxml-element? (sxml-content row)))
+       ((htmltm-complete-mathml? row))
+      ) ;
+      (if (and block? (!= (sxml-attr math 'display) "block"))
+        (sxml-set-attr math '(display "block"))
+        math
+      ) ;if
+     ) ;and-let*
+    ) ;
+    (else #f)
+   ) ;cond
+  ) ;and-let*
+) ;define
+
+;; 单选时外层 katex 可能丢失。仅在数学层识别成功且后接视觉副本时跳过两者间的空白。
+
+(define (htmltm-skip-katex-html rest)
+  (let ((next (list-drop-while rest (lambda (x) (and (string? x) (blank? x))))))
+    (if (and (pair? next) (htmltm-has-class? (car next) "katex-html"))
+      (cdr next)
+      rest
+    ) ;if
+  ) ;let
+) ;define
+
+(define (htmltm-clipboard-math root)
+  (let ((found? #f))
+    (define (rewrite-children children block?)
+      (if (null? children)
+        '()
+        (let* ((t (car children))
+               (rest (cdr children))
+               (katex? (htmltm-has-class? t "katex-mathml"))
+               (math (if katex? (htmltm-child t '(m:math h:math)) t))
+               (formula (and (sxml-element? math) (htmltm-clipboard-formula math block? katex?))
+               ) ;formula
+              ) ;
+          (when formula
+            (set! found? #t)
+          ) ;when
+          (cons (or formula (rewrite t block?))
+            (rewrite-children (if (and formula katex?) (htmltm-skip-katex-html rest) rest)
+              block?
+            ) ;rewrite-children
+          ) ;cons
+        ) ;let*
+      ) ;if
+    ) ;define
+    (define (rewrite t block?)
+      (if (sxml-element? t)
+        (sxml-set-content t
+          (rewrite-children (sxml-content t)
+            (or block? (htmltm-has-class? t "katex-display"))
+          ) ;rewrite-children
+        ) ;sxml-set-content
+        t
+      ) ;if
+    ) ;define
+    (let ((html (rewrite root #f)))
+      (and found? html)
+    ) ;let
+  ) ;let
+) ;define
+
+;; 划选独立公式时，浏览器可能在两端带入空段落或换行。
+
+(define (htmltm-single-math t)
+  (cond ((or (func? t 'math 1) (func? t 'equation* 1)) t)
+        ((or (func? t 'document) (func? t 'concat))
+         (let ((items
+                 (list-filter (cdr t)
+                   (lambda (x) (and (!= x '(next-line)) (or (not (string? x)) (not (blank? x)))))
+                 ) ;list-filter
+               ) ;items
+              ) ;
+           (and (list-1? items) (htmltm-single-math (car items)))
+         ) ;let
+        ) ;
+        (else #f)
+  ) ;cond
+) ;define
+
+(tm-define (html-math-paste->texmacs html math?)
+  (and (or (string-contains? html "application/x-tex")
+         (string-contains? html "katex-mathml")
+       ) ;or
+    (catch #t
+      (lambda ()
+        (and-let*
+         ((parsed (htmltm-clipboard-math (parse-html-snippet html)))
+          (tm (html->texmacs parsed))
+         ) ;
+         (let ((single (htmltm-single-math tm)))
+           (if math? (and single (cadr single)) (or single tm))
+         ) ;let
+        ) ;and-let*
+      ) ;lambda
+      (lambda args #f)
+    ) ;catch
+  ) ;and
 ) ;tm-define
