@@ -8,8 +8,7 @@
 /****************************************************************************
 * 主窗口样式
 ****************************************************************************/
-QMainWindow,
-QDockWidget#pdfOutlineDock {
+QMainWindow {
   background: #f3f3f3;
   border: none;
 }
@@ -178,7 +177,8 @@ QToolBar#menuToolBar,
 QToolBar#mainToolBar,
 QToolBar#modeToolBar,
 QToolBar#focusToolBar,
-QToolBar#userToolBar {
+QToolBar#userToolBar,
+QToolBar#pdfToolBar {
   background: #f8f8f8;
 }
 
@@ -513,7 +513,7 @@ QToolButton#editor-page-outline-btn:checked {
 }
 
 QWidget#pdf-reader-tool-bar {
-  background: #f3f3f3;
+  background: #f8f8f8;
 }
 
 QLineEdit#pdf-page-edit {
@@ -1723,5 +1723,6 @@ QFrame#math_completion_container {
 
 /* 目录大纲侧边栏样式 - 浅色模式 */
 QDockWidget#pdfOutlineDock {
+  background: #f8f8f8;
   border: none;
 }

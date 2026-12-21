@@ -1498,7 +1498,7 @@ TestQmlLoad::test_go_menu_type_tags () {
 void
 TestQmlLoad::test_outline_sidebar_loads () {
   // OutlineSidebar 是左侧目录树侧边栏（无 outlineBridge 时走 typeof 守卫的
-  // 空模型路径），断言能实例化且底色与工具栏一致（浅色 #f3f3f3，深色
+  // 空模型路径），断言能实例化且底色与工具栏一致（浅色 #f8f8f8，深色
   // #2c2c2c）。
   QDialog       host;
   QQuickWidget* qw= new QQuickWidget (&host);
@@ -1508,7 +1508,7 @@ TestQmlLoad::test_outline_sidebar_loads () {
   qw->setSource (QUrl ("qrc:/qml/OutlineSidebar.qml"));
   QCOMPARE (qw->status (), QQuickWidget::Ready);
   QCOMPARE (qw->rootObject ()->property ("sidebarBg").value<QColor> (),
-            QColor ("#f3f3f3"));
+            QColor ("#f8f8f8"));
 
   QDialog       darkHost;
   QQuickWidget* darkQw= new QQuickWidget (&darkHost);
