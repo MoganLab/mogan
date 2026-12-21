@@ -1607,6 +1607,7 @@ edit_interface_rep::is_editor_widget () {
 
 bool
 edit_interface_rep::is_embedded_widget () {
+  if (is_nil (buf)) return false;
   if (!has_subtree (et, rp) || subtree (et, rp) == tree (UNINIT)) return false;
   string name= as_string (buf->buf->name);
   return starts (name, "tmfs://aux/");
