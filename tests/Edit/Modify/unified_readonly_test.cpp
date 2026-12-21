@@ -155,6 +155,8 @@ private slots:
     QVERIFY (!load_string (local_url, saved_content, false));
     QVERIFY (occurs ("saved_before_ro", saved_content));
     delete_view (local_vw);
+    // 视图已关闭，但排队的 Qt 焦点事件仍可能查询原编辑器。
+    QVERIFY (!local_vw_ed->is_embedded_widget ());
 
     // 7. 外部修改文件权限后重新加载 (set_buffer_tree)，同步更新 read_only
     // 与标题

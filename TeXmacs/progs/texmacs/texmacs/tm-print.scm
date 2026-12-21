@@ -85,19 +85,6 @@
 ) ;define-preferences
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-;; Printing wrapper for slides
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-
-(define (user-confirm-open-pdf fname)
-  (when (not (headless?))
-    (user-simple-confirm "Open PDF?"
-      #t
-      (lambda (open?) (when open? (preview-file fname)))
-    ) ;user-simple-confirm
-  ) ;when
-) ;define
-
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;; Export overwrite confirmation (6207)
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
@@ -199,16 +186,20 @@
   ) ;let*
 ) ;tm-define
 
+(define (open-exported-pdf fname)
+  (when (and (not (headless?)) (== (url-suffix fname) "pdf") (url-test? fname "f"))
+    (preview-file fname)
+  ) ;when
+) ;define
+
 (tm-define (wrapped-print-to-file fname . opts)
-  ;; 目的地已有同名文件时先覆盖确认（export-confirm-overwrite），选「否」整条
-  ;; 导出链（含导出后的「打开 PDF？」询问）一并跳过
   (when (export-confirm-overwrite fname)
     (save-buffer-save (current-buffer)
       (list)
       (string-append (url-suffix fname) "_export")
     ) ;save-buffer-save
     (apply export-buffer-to-pdf fname opts)
-    (user-confirm-open-pdf fname)
+    (open-exported-pdf fname)
   ) ;when
 ) ;tm-define
 
@@ -219,7 +210,7 @@
     (unless (attach-doc-to-exported-pdf fname)
       (notify-now (string-append "Fail to attach " kind " to pdf"))
     ) ;unless
-    (user-confirm-open-pdf fname)
+    (open-exported-pdf fname)
   ) ;when
 ) ;define
 
