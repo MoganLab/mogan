@@ -10,6 +10,7 @@
  ******************************************************************************/
 
 #include "qt_utilities.hpp"
+#include "Html/html.hpp"
 #include "QTMStyle.hpp"
 #include "qt_floating_toast.hpp"
 #include "url.hpp"
@@ -1532,6 +1533,27 @@ qt_clipboard_text () {
   QByteArray buf;
   buf= mimeData->text ().toUtf8 ();
   return string (buf.constData (), buf.size ());
+}
+
+/** @brief 仅读取外部 HTML，保留实体供 HTML 解析器处理。 */
+string
+qt_mime_html (const QMimeData* data) {
+  if (!data || !data->hasHtml () ||
+      data->hasFormat ("application/x-texmacs-clipboard") ||
+      data->hasFormat ("application/x-texmacs-pid"))
+    return "";
+
+  string html= from_qstring_utf8 (data->html ());
+  if (starts (html, "Version:") && seems_buggy_html_paste (html))
+    html= correct_buggy_html_paste (html);
+  return html;
+}
+
+/** @brief 读取系统剪贴板的 HTML，无 HTML 时返回空串。 */
+string
+qt_clipboard_html () {
+  QClipboard* clipboard= QApplication::clipboard ();
+  return qt_mime_html (clipboard ? clipboard->mimeData () : nullptr);
 }
 
 void
