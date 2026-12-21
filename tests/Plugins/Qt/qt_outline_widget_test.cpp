@@ -608,6 +608,30 @@ private slots:
     sep->setVisible (false);
     QCOMPARE (OutlineWidget::separatorAlignWidth (&mw, tb), -1);
   }
+
+  // 6267：大纲 Dock 宿主底色（QQuickWidget 清屏色 + QDockWidget 样式表）
+  // 必须随主题与工具栏一致。测试进程 tm_style_sheet 为空，
+  // qt_is_dark_theme() 返回 false（浅色），故断言浅色底色 #f8f8f8。
+  // 深色路径由 qml_load_test 的 isDark=true 注入覆盖。
+  void test_outline_host_background_consistency () {
+    QVERIFY (!qt_is_dark_theme ());
+
+    OutlineWidget* widget= new OutlineWidget ("\xE7\x9B\xAE\xE5\xBD\x95");
+    QQuickWidget*  qw    = widget->quickWidget ();
+    QVERIFY (qw != nullptr);
+    QVERIFY (qw->quickWindow () != nullptr);
+    QCOMPARE (qw->quickWindow ()->color (), QColor ("#f8f8f8"));
+
+    // QDockWidget 背景样式表与清屏色同色，避免加载瞬间露出旧底色
+    QVERIFY (widget->styleSheet ().contains ("#f8f8f8"));
+    QVERIFY (!widget->styleSheet ().contains ("#f3f3f3"));
+
+    // PDF 工具栏 objectName 为 pdfToolBar，浅色主题样式表按该名绑定 #f8f8f8
+    PdfToolBar* toolBar= new PdfToolBar ("pdf toolbar");
+    QCOMPARE (toolBar->objectName (), QString ("pdfToolBar"));
+    delete toolBar;
+    delete widget;
+  }
 };
 
 #ifdef QTTEXMACS

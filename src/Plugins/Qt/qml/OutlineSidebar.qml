@@ -131,7 +131,7 @@ Item {
     }
 
     // 主题配色
-    readonly property color sidebarBg: Theme.dark ? "#2c2c2c" : "#f3f3f3"
+    readonly property color sidebarBg: Theme.dark ? "#2c2c2c" : "#f8f8f8"
     readonly property color headerTitleClr: Theme.dark ? "#f4f4f5" : "#1f2328"
     readonly property color itemHoverBg: Theme.dark ? "#27272a" : "#f0f2f5"
     readonly property color itemSelectBg: "#0284c7"

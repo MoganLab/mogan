@@ -78,7 +78,7 @@ OutlineWidget::OutlineWidget (const QString& title, QWidget* parent)
   quick_= new QQuickWidget (this);
   quick_->setResizeMode (QQuickWidget::SizeRootObjectToView);
   quick_->setClearColor (qt_is_dark_theme () ? QColor ("#2c2c2c")
-                                             : QColor ("#f3f3f3"));
+                                             : QColor ("#f8f8f8"));
   quick_->setStyleSheet ("background: transparent;");
   qt_inject_theme_context (quick_);
   quick_->rootContext ()->setContextProperty ("outlineBridge", bridge_);
@@ -86,7 +86,7 @@ OutlineWidget::OutlineWidget (const QString& title, QWidget* parent)
 
   setStyleSheet (qt_is_dark_theme ()
                      ? "QDockWidget { background: #2c2c2c; border: none; }"
-                     : "QDockWidget { background: #f3f3f3; border: none; }");
+                     : "QDockWidget { background: #f8f8f8; border: none; }");
 
   setWidget (quick_);
 

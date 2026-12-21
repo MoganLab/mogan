@@ -946,7 +946,7 @@ qt_tm_widget_rep::qt_tm_widget_rep (int mask, command _quit)
       QString ("QMainWindow::separator { "
                "background: %1; border: none; width: 0px; height: 0px; "
                "margin: 0px; padding: 0px; }")
-          .arg (qt_is_dark_theme () ? "#2c2c2c" : "#f3f3f3"));
+          .arg (qt_is_dark_theme () ? "#2c2c2c" : "#f8f8f8"));
 
   // AI 聊天侧边栏 Dock（community 版不创建，保持 nullptr，
   // 下游所有 if (chatSideDock) 判空即自动跳过）
