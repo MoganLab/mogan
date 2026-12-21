@@ -1,8 +1,7 @@
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;;
 ;; MODULE      : tm-print-test.scm
-;; DESCRIPTION : 纯逻辑单元测试：导出覆盖确认（6207）的备份文件名计算与
-;;               headless 下的覆盖改名行为。不弹任何 GUI，headless 可跑。
+;; DESCRIPTION : PDF 导出覆盖确认、备份文件名及导出后自动打开行为。
 ;; COPYRIGHT   : (C) 2026 Mogan STEM
 ;;
 ;; USAGE
@@ -86,6 +85,68 @@
   ) ;with
 ) ;define
 
+(define (test-open-exported-pdf)
+  (let* ((base (url-temp))
+         (pdf (url-glue base ".pdf"))
+         (embedded (url-glue base ".tmu.pdf"))
+         (ps (url-glue base ".ps"))
+         (headless #f)
+         (external #f)
+         (overwrite #t)
+         (events '())
+        ) ;
+    (define (record event u)
+      (set! events (cons (list event u) events))
+    ) ;define
+    (define (run-export export u)
+      (set! events '())
+      (export u)
+      (reverse events)
+    ) ;define
+    (let-temporarily
+     ((headless? (lambda () headless))
+      (get-boolean-preference
+        (lambda (key) (and external (== key (pref-use-external-pdf-viewer))))
+      ) ;get-boolean-preference
+      (user-simple-confirm (lambda args (record 'prompt (car args))))
+      (load-pdf-buffer (lambda (u) (record 'internal u)))
+      (load-external (lambda (u) (record 'external u)))
+     ) ;
+     (load "./TeXmacs/progs/texmacs/texmacs/tm-print.scm")
+     (let-temporarily
+      ((export-confirm-overwrite (lambda (u) overwrite))
+       (save-buffer-save (lambda args #t))
+       (export-buffer-to-pdf (lambda (u . opts) (record 'export u)))
+       (attach-doc-to-exported-pdf (lambda (u) (record 'attach u) #t))
+      ) ;
+      (check (run-export wrapped-print-to-file pdf) => `((export ,pdf)))
+      (for-each (lambda (u) (string-save "output" u)) (list pdf embedded ps))
+      (check (run-export wrapped-print-to-file pdf)
+        =>
+        `((export ,pdf) (internal ,pdf))
+      ) ;check
+      (check (run-export wrapped-print-to-pdf-embeded-with-tmu embedded)
+        =>
+        `((export ,embedded) (attach ,embedded) (internal ,embedded))
+      ) ;check
+      (set! external #t)
+      (check (run-export wrapped-print-to-file pdf)
+        =>
+        `((export ,pdf) (external ,pdf))
+      ) ;check
+      (check (run-export wrapped-print-to-file ps) => `((export ,ps)))
+      (set! headless #t)
+      (check (run-export wrapped-print-to-file pdf) => `((export ,pdf)))
+      (set! headless #f)
+      (set! overwrite #f)
+      (check (run-export wrapped-print-to-file pdf) => '())
+      (check (run-export wrapped-print-to-pdf-embeded-with-tmu embedded) => '())
+      (for-each url-remove (list pdf embedded ps))
+     ) ;let-temporarily
+    ) ;let-temporarily
+  ) ;let*
+) ;define
+
 (tm-define (regtest-tm-print)
   (test-backup-name-pdf)
   (test-backup-name-tmu-pdf)
@@ -93,5 +154,6 @@
   (test-backup-name-no-suffix)
   (test-backup-dest-keeps-dir)
   (test-export-confirm-overwrite-headless)
+  (test-open-exported-pdf)
   (check-report)
 ) ;tm-define
