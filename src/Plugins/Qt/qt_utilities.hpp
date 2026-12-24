@@ -32,7 +32,6 @@ class QStringList;
 #endif
 class QKeySequence;
 class QDateTime;
-class QMimeData;
 
 typedef quartet<DI, DI, DI, DI> coord4;
 typedef pair<DI, DI>            coord2;
@@ -193,8 +192,6 @@ string from_key_release_event (const QKeyEvent* event);
 
 string qt_clipboard_format ();
 string qt_clipboard_text ();
-string qt_mime_html (const QMimeData* data);
-string qt_clipboard_html ();
 void   qt_clipboard_set_html (string html);
 
 /******************************************************************************

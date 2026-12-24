@@ -11,7 +11,6 @@
 #include "Qt/qt_utilities.hpp"
 #include "base.hpp"
 #include "sys_utils.hpp"
-#include <QMimeData>
 #include <Qt>
 #include <QtTest/QtTest>
 
@@ -26,40 +25,7 @@ private slots:
   void test_from_qstring_utf8_roundtrip ();
   void test_title_encoding_roundtrip ();
   void test_qt_scheme_quote_utf8 ();
-  void test_qt_mime_html ();
-  void test_qt_mime_html_windows ();
 };
-
-void
-TestQtUtilities::test_qt_mime_html () {
-  QMimeData data;
-  qcompare (qt_mime_html (nullptr), "");
-  data.setText ("<p>plain text</p>");
-  qcompare (qt_mime_html (&data), "");
-
-  const char* html= "<p>公式 <annotation encoding=\"application/x-tex\">"
-                    "\\frac{a}{b} &lt; c</annotation></p>";
-  data.setHtml (QString::fromUtf8 (html));
-  qcompare (qt_mime_html (&data), html);
-  QCOMPARE (data.text (), QStringLiteral ("<p>plain text</p>"));
-
-  data.setData ("application/x-texmacs-clipboard", "internal");
-  qcompare (qt_mime_html (&data), "");
-  data.removeFormat ("application/x-texmacs-clipboard");
-  data.setData ("application/x-texmacs-pid", "1234");
-  qcompare (qt_mime_html (&data), "");
-}
-
-void
-TestQtUtilities::test_qt_mime_html_windows () {
-  QMimeData data;
-  data.setHtml ("Version:1.0\r\nStartHTML:0000000105\r\nEndHTML:0000000177\r\n"
-                "StartFragment:0000000137\r\nEndFragment:0000000145\r\n"
-                "<html><body><!--StartFragment--><p>x</p>"
-                "<!--EndFragment--></body></html>");
-  qcompare (qt_mime_html (&data), "<html><body><!--StartFragment--><p>x</p>"
-                                  "<!--EndFragment--></body></html>");
-}
 
 void
 TestQtUtilities::test_qt_supports () {
