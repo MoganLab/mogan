@@ -1333,20 +1333,6 @@
   ) ;with
 ) ;tm-define
 
-(lazy-define (html htmltm) html-math-paste->texmacs)
-
-;; 同一剪贴板的纯文本可能只包含重复的渲染字符，先检查 HTML 中的公式源码。
-
-(define (paste-html-math source-format math?)
-  (and (== source-format "html")
-    (and-with tm
-      (html-math-paste->texmacs (qt-clipboard-html) math?)
-      (insert tm)
-      #t
-    ) ;and-with
-  ) ;and
-) ;define
-
 ;; smart-format-paste
 ;; 智能格式粘贴，对剪贴板格式进行检测，按照对应格式进行粘贴
 ;;
@@ -1356,18 +1342,18 @@
 (tm-define (smart-format-paste)
   (with source-format
     (qt-clipboard-format)
-    (cond ((paste-html-math source-format #f) #t)
-          ((or (string=? source-format "verbatim") (string=? source-format "html"))
-           (let* ((fm (format-determine (qt-clipboard-text) "verbatim")))
-             (cond ((string=? fm "html") (clipboard-paste-import "html" "primary"))
-                   ((string=? fm "latex") (clipboard-paste-import "latex" "primary"))
-                   ((string=? fm "verbatim") (kbd-paste))
-                   ((string=? fm "markdown") (paste-as-markdown))
-             ) ;cond
-           ) ;let*
-          ) ;
-          ((string=? source-format "texmacs-snippet") (paste-as-texmacs))
-          (else (kbd-paste-verbatim))
+    (cond
+     ((or (string=? source-format "verbatim") (string=? source-format "html"))
+      (let* ((fm (format-determine (qt-clipboard-text) "verbatim")))
+        (cond ((string=? fm "html") (clipboard-paste-import "html" "primary"))
+              ((string=? fm "latex") (clipboard-paste-import "latex" "primary"))
+              ((string=? fm "verbatim") (kbd-paste))
+              ((string=? fm "markdown") (paste-as-markdown))
+        ) ;cond
+      ) ;let*
+     ) ;
+     ((string=? source-format "texmacs-snippet") (paste-as-texmacs))
+     (else (kbd-paste-verbatim))
     ) ;cond
   ) ;with
 ) ;tm-define
@@ -1502,9 +1488,7 @@
                ) ;when
               ) ;
               ((== mode "math")
-               (unless (paste-html-math source-format #t)
-                 (clipboard-paste-import "latex" "primary")
-               ) ;unless
+               (clipboard-paste-import "latex" "primary")
                (when (defined? 'track-event)
                  (track-event "MAGIC_PASTE" '(("mode" . "math")))
                ) ;when

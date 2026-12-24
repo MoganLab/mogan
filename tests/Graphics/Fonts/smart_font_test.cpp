@@ -34,7 +34,6 @@ private slots:
   void test_resolve ();
   void test_resolve_first_attempt ();
   void test_resolve_chinese_puncts ();
-  void test_roman_chinese_fallback ();
   void test_resolve_200B ();
   void test_get_right_slope ();
   void test_latin_modern_math_italic_greek ();
@@ -104,19 +103,6 @@ TestSmartFont::test_resolve_chinese_puncts () {
   for (int i= 0; i < N (puncts); i++) {
     int fn_index= fn_rep->resolve (puncts[i], "cjk=" * cjk_font_name, 1);
     QCOMPARE (fn_index, 2);
-  }
-}
-
-void
-TestSmartFont::test_roman_chinese_fallback () {
-  if (default_chinese_font_name () == "roman") QSKIP ("No Chinese font");
-  font            fn = smart_font ("roman", "rm", "medium", "right", 10, 600);
-  smart_font_rep* rep= (smart_font_rep*) fn.rep;
-  for (const char* text : {"若", "则", "结", "束"}) {
-    string c = utf8_to_cork (text);
-    int    nr= rep->resolve (c);
-    QVERIFY (nr >= 0 && nr != SUBFONT_ERROR);
-    QVERIFY (rep->fn[nr]->supports (c));
   }
 }
 

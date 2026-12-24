@@ -214,11 +214,6 @@ function main()
                 ret_type = "string"
             },
             {
-                scm_name = "qt-clipboard-html",
-                cpp_name = "qt_clipboard_html",
-                ret_type = "string"
-            },
-            {
                 scm_name = "qt-clipboard-set-html",
                 cpp_name = "qt_clipboard_set_html",
                 ret_type = "void",
