@@ -290,6 +290,51 @@ test('CREATE 全空格/不带名字：按无名文档处理（兼容旧行为）
   a.close();
 });
 
+test('malformed update does not block later WebSocket updates or RESYNC', async () => {
+  const a = new TestClient();
+  const b = new TestClient();
+
+  await a.connect();
+  a.send('CREATE');
+  await a.waitFor(() => a.control.some((m) => m.startsWith('DOC ')));
+
+  const docId = lastDocId(a);
+
+  await b.connect();
+  b.send(`JOIN ${docId}`);
+  await b.waitFor(() => b.control.some((m) => m.startsWith('DOC ')));
+  await b.waitFor(() => b.control.includes('SYNC-END'));
+
+  // A malformed update should fail without poisoning the document queue.
+  a.ws.send(Buffer.from([0]));
+  await a.waitFor(() => a.control.includes('ERR INTERNAL update_failed'));
+
+  // A subsequent valid update must still be accepted and broadcast.
+  a.doc.getText('content').insert(0, 'recovered update');
+  a.doc.commit();
+  a.sendUpdate();
+
+  await b.waitFor(
+    () => b.doc.getText('content').toString() === 'recovered update'
+  );
+
+  // RESYNC must return the persisted update as well.
+  const previousSyncEndCount = b.control.filter((m) => m === 'SYNC-END').length;
+  b.send('RESYNC');
+
+  await b.waitFor(
+    () => b.control.filter((m) => m === 'SYNC-END').length > previousSyncEndCount
+  );
+
+  assert.strictEqual(
+    b.doc.getText('content').toString(),
+    'recovered update'
+  );
+
+  a.close();
+  b.close();
+});
+
 
 test('JOIN 不存在的文档返回 NO_SUCH_DOC', async () => {
   const c = new TestClient();
