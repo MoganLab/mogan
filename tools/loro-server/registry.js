@@ -45,16 +45,32 @@ class DocEntry {
   // 所有共享状态（seq/影子/字节计数）只能由 persistQueue 串行链触碰，
   // await 之外的同步段不得读写它们——否则并发交错会造成 seq 竞态。
   applyUpdate (payload, broadcast) {
-    this.persistQueue = this.persistQueue.then(async () => {
+    let recoverableImportFailure = false;
+
+    const operation = this.persistQueue.then(async () => {
       await this.load();
-      this.shadow.import(payload); // 仅记账：CRDT merge 是幂等的
+
+      try {
+        this.shadow.import(payload);
+      } catch (err) {
+        recoverableImportFailure = true;
+        throw err;
+      }
+
       this.seq += 1;
       this.bytesSinceSnapshot += payload.length;
       broadcast(payload);
       await this.store.appendUpdate(this.docId, payload);
+
       if (this.shouldSnapshot()) this.scheduleFlush();
     });
-    return this.persistQueue;
+
+    this.persistQueue = operation.catch((err) => {
+      if (recoverableImportFailure) return;
+      throw err;
+    });
+
+    return operation;
   }
 
   shouldSnapshot () {
