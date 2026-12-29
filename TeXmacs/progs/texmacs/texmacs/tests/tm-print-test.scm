@@ -90,14 +90,25 @@
 (define (test-export-confirm-overwrite-move-fails)
   (if (os-windows?)
     (noop)
-    (let* ((dir (url-temp)) (u (url-append dir (system->url "locked.pdf"))))
+    (let* ((dir (url-temp))
+           (u (url-append dir (system->url "locked.pdf")))
+           (probe (url-append dir (system->url "probe")))
+          ) ;
       (system-mkdir dir)
       (string-save "old content" u)
       ;; 目录不可写 → rename 失败，原路径仍在
       (system-1 "chmod a-w" dir)
-      (check (export-confirm-overwrite u) => #f)
-      (check (url-test? u "f") => #t)
+      ;; root 仍可写入不可写目录，此时改名不会失败，跳过断言以免 CI 误报
+      (string-save "x" probe)
+      (if (url-test? probe "f")
+        (noop)
+        (begin
+          (check (export-confirm-overwrite u) => #f)
+          (check (url-test? u "f") => #t)
+        ) ;begin
+      ) ;if
       (system-1 "chmod u+w" dir)
+      (if (url-test? probe "f") (url-remove probe))
       (url-remove u)
       (system-rmdir dir)
     ) ;let*
