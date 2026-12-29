@@ -199,7 +199,7 @@ edit_main_rep::nr_pages () {
   return N (the_box[0]);
 }
 
-void
+bool
 edit_main_rep::print_doc (url name, bool conform, int first, int last) {
   bool ps  = (suffix (name) == "ps");
   bool pdf = (suffix (name) == "pdf");
@@ -271,8 +271,10 @@ edit_main_rep::print_doc (url name, bool conform, int first, int last) {
 
   // Print pages
   renderer ren= printer (name, dpi, pages, page_type, landsc, w / cm, h / cm);
+  // StartPDF 失败（如目标被占用）时 is_started 为 false，勿当作导出成功
+  bool ok= ren->is_started ();
 
-  if (ren->is_started ()) {
+  if (ok) {
     int i;
     ren->set_metadata ("title", get_metadata ("title"));
     ren->set_metadata ("author", get_metadata ("author"));
@@ -297,12 +299,16 @@ edit_main_rep::print_doc (url name, bool conform, int first, int last) {
   delete_typesetter (ttt);
   // 未打开时 no-op，短文档与真实打印路径无需守卫
   gui_wait_dialog_close ();
+  return ok;
 }
 
-void
+bool
 edit_main_rep::print_to_file (url name, string first, string last) {
-  print_doc (name, false, as_int (first), as_int (last));
-  set_message ("Done printing", "print to file");
+  bool ok= print_doc (name, false, as_int (first), as_int (last));
+  // Issue #3274：写入失败时不要先报「Done printing」再弹出错误
+  if (ok) set_message ("Done printing", "print to file");
+  else set_message ("Failed to print to file", "print to file");
+  return ok;
 }
 
 void

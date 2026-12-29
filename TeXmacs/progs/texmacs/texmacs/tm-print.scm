@@ -152,7 +152,8 @@
           (system-move fname
             (pdf-export-backup-dest fname (date->string (current-date) "~Y~m~d_~H~M~S"))
           ) ;system-move
-          #t
+          ;; 改名失败（文件被占用等）时原路径仍在：中止导出，避免假成功后再报错 (#3274)
+          (not (url-test? fname "f"))
         ) ;else
   ) ;cond
 ) ;tm-define
@@ -180,9 +181,8 @@
     (when (and (not keep-dark) (has-style-package? "dark"))
       (remove-style-package "dark")
     ) ;when
-    (print-to-file fname)
-    (switch-to-buffer cur)
-    (buffer-close tmp-url)
+    ;; print-to-file 返回布尔：写入失败（如目标被占用）时为 #f
+    (with ok (print-to-file fname) (switch-to-buffer cur) (buffer-close tmp-url) ok)
   ) ;let*
 ) ;tm-define
 
@@ -192,25 +192,35 @@
   ) ;when
 ) ;define
 
+(define (notify-pdf-export-failed)
+  (notify-now "Failed to export PDF")
+) ;define
+
 (tm-define (wrapped-print-to-file fname . opts)
   (when (export-confirm-overwrite fname)
     (save-buffer-save (current-buffer)
       (list)
       (string-append (url-suffix fname) "_export")
     ) ;save-buffer-save
-    (apply export-buffer-to-pdf fname opts)
-    (open-exported-pdf fname)
+    (if (apply export-buffer-to-pdf fname opts)
+      (open-exported-pdf fname)
+      (notify-pdf-export-failed)
+    ) ;if
   ) ;when
 ) ;tm-define
 
 (define (wrapped-print-to-pdf-embeded fname kind . opts)
   (when (export-confirm-overwrite fname)
     (save-buffer-save (current-buffer) (list) (string-append kind "_pdf_export"))
-    (apply export-buffer-to-pdf fname opts)
-    (unless (attach-doc-to-exported-pdf fname)
-      (notify-now (string-append "Fail to attach " kind " to pdf"))
-    ) ;unless
-    (open-exported-pdf fname)
+    (if (apply export-buffer-to-pdf fname opts)
+      (begin
+        (unless (attach-doc-to-exported-pdf fname)
+          (notify-now (string-append "Fail to attach " kind " to pdf"))
+        ) ;unless
+        (open-exported-pdf fname)
+      ) ;begin
+      (notify-pdf-export-failed)
+    ) ;if
   ) ;when
 ) ;define
 
