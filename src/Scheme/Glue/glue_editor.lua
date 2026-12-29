@@ -2123,7 +2123,7 @@ function main()
             {
                 scm_name = "print-to-file",
                 cpp_name = "print_to_file",
-                ret_type = "void",
+                ret_type = "bool",
                 arg_list = {
                     "url"
                 }
@@ -2131,7 +2131,7 @@ function main()
             {
                 scm_name = "print-pages-to-file",
                 cpp_name = "print_to_file",
-                ret_type = "void",
+                ret_type = "bool",
                 arg_list = {
                     "url",
                     "string",
